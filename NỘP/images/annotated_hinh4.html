@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ffffff; width: 1460px; height: 720px; font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+<svg width="1460" height="720" viewBox="0 0 1460 720">
+  <!-- Ảnh gốc đặt ở giữa (x=420, y=45, w=620, h=630) -->
+  <rect x="420" y="45" width="620" height="630" fill="#4b4b4b" stroke="#1e293b" stroke-width="2"/>
+  <image href="raw/Hình 4. Mặt sau của cửa.png" x="420" y="45" width="620" height="630" preserveAspectRatio="none"/>
+
+  <!-- 1. Lỗ xuyên tường #1 sau lưng LCD: img (598, 420) -> svg (420 + 347 = 767, 45 + 243 = 288) -->
+  <line x1="767" y1="288" x2="1065" y2="205" stroke="#c00000" stroke-width="3"/>
+  <circle cx="767" cy="288" r="5.5" fill="#c00000"/>
+  <text x="1075" y="199" text-anchor="start" font-size="20.5" font-weight="bold" fill="#c00000">Lỗ xuyên tường #1 (Ø9mm)</text>
+  <text x="1075" y="223" text-anchor="start" font-size="18" fill="#c00000">(Luồn 4 dây I2C vào mặt sau LCD 1602)</text>
+
+  <!-- 2. Cánh cửa gỗ (Mặt sau): img (490, 560) -> svg (420 + 285 = 705, 45 + 324 = 369) -->
+  <line x1="395" y1="340" x2="705" y2="340" stroke="#c00000" stroke-width="3"/>
+  <circle cx="705" cy="340" r="5.5" fill="#c00000"/>
+  <text x="385" y="334" text-anchor="end" font-size="21" font-weight="bold" fill="#c00000">Cánh cửa gỗ (Mặt sau)</text>
+  <text x="385" y="358" text-anchor="end" font-size="18" fill="#c00000">(Bên trong phòng)</text>
+
+  <!-- 3. Động cơ RC Servo 9G (Vị trí 4 - ID 3): img (373, 776) -> svg (420 + 217 = 637, 45 + 449 = 494) -->
+  <line x1="395" y1="494" x2="637" y2="494" stroke="#c00000" stroke-width="3"/>
+  <circle cx="637" cy="494" r="5.5" fill="#c00000"/>
+  <text x="385" y="488" text-anchor="end" font-size="21" font-weight="bold" fill="#c00000">[Vị trí 4] Động cơ RC Servo 9G</text>
+  <text x="385" y="512" text-anchor="end" font-size="18" fill="#c00000">(Gạt chốt khóa cửa tự động – ID 3)</text>
+
+  <!-- 4. Cổng luồn dây thành trên hộp: img (708, 637) -> svg (420 + 411 = 831, 45 + 368 = 413) -->
+  <line x1="831" y1="413" x2="1065" y2="335" stroke="#c00000" stroke-width="3"/>
+  <circle cx="831" cy="413" r="5.5" fill="#c00000"/>
+  <text x="1075" y="329" text-anchor="start" font-size="20.5" font-weight="bold" fill="#c00000">Cổng luồn dây trên hộp (Ø9mm)</text>
+  <text x="1075" y="353" text-anchor="start" font-size="18" fill="#c00000">(Vành cổ góp bảo vệ cáp đi lên LCD)</text>
+
+  <!-- 5. Nắp hộp cảm biến trung tâm: img (780, 685) -> svg (420 + 453 = 873, 45 + 396 = 441) -->
+  <line x1="873" y1="441" x2="1065" y2="430" stroke="#c00000" stroke-width="3"/>
+  <circle cx="873" cy="441" r="5.5" fill="#c00000"/>
+  <text x="1075" y="424" text-anchor="start" font-size="20.5" font-weight="bold" fill="#c00000">Hộp cảm biến trung tâm (Đã đậy nắp)</text>
+  <text x="1075" y="448" text-anchor="start" font-size="18" fill="#c00000">(Khoét sẵn 3 cửa sổ cho cảm biến &amp; còi)</text>
+
+  <!-- 6. Lỗ tròn phải - Còi Buzzer 5V (Vị trí 6 - ID 5): img (828, 785) -> svg (420 + 481 = 901, 45 + 454 = 499) -->
+  <line x1="901" y1="499" x2="1065" y2="520" stroke="#c00000" stroke-width="3"/>
+  <circle cx="901" cy="499" r="5.5" fill="#c00000"/>
+  <text x="1075" y="514" text-anchor="start" font-size="20.5" font-weight="bold" fill="#c00000">[Vị trí 6] Lỗ thoát âm Còi Buzzer (ID 5)</text>
+  <text x="1075" y="538" text-anchor="start" font-size="18" fill="#c00000">(Lỗ tròn Ø12mm giúp âm báo vang rõ)</text>
+
+  <!-- 7. Lỗ chữ nhật giữa - DS18B20 (Vị trí 5 - ID 4): img (758, 788) -> svg (420 + 440 = 860, 45 + 456 = 501) -->
+  <line x1="860" y1="501" x2="1065" y2="615" stroke="#c00000" stroke-width="3"/>
+  <circle cx="860" cy="501" r="5.5" fill="#c00000"/>
+  <text x="1075" y="609" text-anchor="start" font-size="20.5" font-weight="bold" fill="#c00000">[Vị trí 5] Lỗ cảm biến nhiệt DS18B20 (ID 4)</text>
+  <text x="1075" y="633" text-anchor="start" font-size="18" fill="#c00000">(Lỗ 14×17mm đo nhiệt độ phòng chính xác)</text>
+
+  <!-- 8. Lỗ tròn trái - MQ-2 (Vị trí 2 - ID 2): img (695, 796) -> svg (420 + 404 = 824, 45 + 460 = 505) -->
+  <line x1="824" y1="505" x2="650" y2="615" stroke="#c00000" stroke-width="3"/>
+  <line x1="395" y1="615" x2="650" y2="615" stroke="#c00000" stroke-width="3"/>
+  <circle cx="824" cy="505" r="5.5" fill="#c00000"/>
+  <text x="385" y="609" text-anchor="end" font-size="20.5" font-weight="bold" fill="#c00000">[Vị trí 2] Lỗ cảm biến Gas MQ-2 (ID 2)</text>
+  <text x="385" y="633" text-anchor="end" font-size="18" fill="#c00000">(Lỗ tròn Ø20mm lấy mẫu không khí)</text>
+</svg>
+</body>
+</html>

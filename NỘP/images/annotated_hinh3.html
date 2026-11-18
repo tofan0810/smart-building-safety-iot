@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ffffff; width: 1380px; height: 720px; font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+<svg width="1380" height="720" viewBox="0 0 1380 720">
+  <!-- Ảnh gốc đặt ở giữa (x=380, y=45, w=620, h=630) -->
+  <rect x="380" y="45" width="620" height="630" fill="#4b4b4b" stroke="#1e293b" stroke-width="2"/>
+  <image href="raw/Hình 3. Mặt trước của cửa.png" x="380" y="45" width="620" height="630" preserveAspectRatio="none"/>
+
+  <!-- 1. Màn hình LCD 1602 I2C (Vị trí 1 - ID 1) -->
+  <line x1="693" y1="266" x2="1025" y2="266" stroke="#c00000" stroke-width="3"/>
+  <circle cx="693" cy="266" r="5.5" fill="#c00000"/>
+  <text x="1035" y="260" text-anchor="start" font-size="21" font-weight="bold" fill="#c00000">[Vị trí 1] Màn hình LCD 1602 I2C</text>
+  <text x="1035" y="284" text-anchor="start" font-size="18" fill="#c00000">(Hiển thị lời nhắn từ Web – ID 1)</text>
+
+  <!-- 2. Bàn phím số Keypad (Vị trí 3 - ID 3) -->
+  <line x1="355" y1="417" x2="589" y2="417" stroke="#c00000" stroke-width="3"/>
+  <circle cx="589" cy="417" r="5.5" fill="#c00000"/>
+  <text x="345" y="411" text-anchor="end" font-size="21" font-weight="bold" fill="#c00000">[Vị trí 3] Bàn phím Keypad</text>
+  <text x="345" y="435" text-anchor="end" font-size="18" fill="#c00000">(Nhập mã PIN mở cửa – ID 3)</text>
+
+  <!-- 3. Cánh cửa gỗ chính -->
+  <line x1="710" y1="511" x2="1025" y2="511" stroke="#c00000" stroke-width="3"/>
+  <circle cx="710" cy="511" r="5.5" fill="#c00000"/>
+  <text x="1035" y="505" text-anchor="start" font-size="21" font-weight="bold" fill="#c00000">Cánh cửa gỗ chính</text>
+  <text x="1035" y="529" text-anchor="start" font-size="18" fill="#c00000">(Mô hình cửa phòng ở)</text>
+</svg>
+</body>
+</html>
