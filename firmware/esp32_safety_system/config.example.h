@@ -1,0 +1,39 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// ============================================================================
+// HƯỚNG DẪN: Copy file này thành "config.h" cùng thư mục trước khi biên dịch.
+// File "config.h" đã được đưa vào .gitignore để không bị lộ mật khẩu lên Git.
+// ============================================================================
+
+// Bỏ comment dòng dưới đây khi chạy giả lập trên Wokwi; comment lại khi nạp mạch thật
+#define USE_WOKWI
+
+// --- 1. Cấu hình Wi-Fi ---
+#ifdef USE_WOKWI
+  #define WIFI_SSID     "Wokwi-GUEST"
+  #define WIFI_PASS     ""
+#else
+  #define WIFI_SSID     "TEN_WIFI_NHA_BAN"
+  #define WIFI_PASS     "MAT_KHAU_WIFI"
+#endif
+
+// --- 2. Cấu hình MQTT Broker ---
+#define MQTT_SERVER     "broker.hivemq.com"
+#define MQTT_PORT       1883
+#define MQTT_CLIENT_ID  "nhom1_esp32_safety_01"
+
+// --- 3. Quy ước MQTT Topics ---
+#define TOPIC_LCD       "esp32/lcd"
+#define TOPIC_GAS       "esp32/gas"
+#define TOPIC_TEMP      "esp32/temp"
+#define TOPIC_BUZZER    "esp32/buzzer"
+#define TOPIC_DOOR_CMD  "esp32/door_cmd"
+#define TOPIC_SECURITY  "esp32/security"
+
+// --- 4. Ngưỡng an toàn & Bảo mật cửa ---
+#define GAS_THRESHOLD_PPM   400
+#define TEMP_THRESHOLD_C    50.0
+#define DOOR_PIN_SECRET     "1234"
+
+#endif // CONFIG_H

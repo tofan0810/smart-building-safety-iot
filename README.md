@@ -22,20 +22,20 @@
 
 ```text
 ĐỒ ÁN VẬT LÝ/
+├── .gitignore                                 # Chặn đẩy tài liệu nội bộ & file chứa API Key/Token
 ├── README.md                                  # Tài liệu tổng quan & lộ trình thực hiện dự án
 ├── CAM_NANG_VAN_DAP_THUYET_MINH_PROPOSAL.md   # Cẩm nang chuẩn bị bảo vệ Proposal
 ├── LƯU Ý THUYẾT MINH PROPOSAL.txt             # Các lưu ý quan trọng khi thuyết minh
-├── NỘP/                                       # Hồ sơ Proposal, sơ đồ hệ thống & wireframe
-│   ├── NHOM1_24127252_24127337_PROPOSAL.pdf
-│   ├── NHOM1_24127252_24127337_PROPOSAL.md
-│   └── ... (ảnh 3D, wireframe Dashboard, sơ đồ luồng dữ liệu)
+├── firmware/                                  # Code nhúng ESP32 / ESP32-CAM & giả lập Wokwi
+│   ├── esp32_safety_system/                   # Sketch Arduino chính (config.example.h, pins.h, ...)
+│   └── wokwi/                                 # Cấu hình mạch ảo Wokwi (diagram.json)
+├── node-red/                                  # Backup flows.json & danh sách palette Node-RED
+├── cloud/                                     # Script Cloud (Supabase SQL, Google Apps Script)
 ├── fusion360/                                 # File CAD 3D (STEP/STL/3MF) & tài liệu thiết kế hộp
-│   └── TONG_HOP_THIET_KE.md
-├── Toan/                                      # Tài liệu & lộ trình thực hiện của Toàn
-│   └── LO_TRINH_THUC_HIEN_TOAN.md
-├── tham khảo/                                 # Tài liệu tham khảo, kế hoạch phân công & mẫu cũ
-│   └── KE_HOACH_PHAN_CHIA_CHUC_NANG_10_DIEM.md
-└── yêu cầu/                                   # Quy định đồ án cuối kỳ & yêu cầu thuyết minh
+├── yêu cầu/                                   # Quy định đồ án cuối kỳ & yêu cầu thuyết minh
+├── NỘP/                                       # (Ignored) Hồ sơ Proposal, sơ đồ hệ thống & wireframe
+├── Toan/                                      # (Ignored) Tài liệu & lộ trình riêng của Toàn
+└── tham khảo/                                 # (Ignored) Tài liệu tham khảo & mẫu cũ
 ```
 
 ---
