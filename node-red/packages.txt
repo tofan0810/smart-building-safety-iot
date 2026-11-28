@@ -1,0 +1,2 @@
+# Danh sách Palette cần cài thêm trong Node-RED (Menu -> Manage palette -> Install)
+node-red-dashboard
