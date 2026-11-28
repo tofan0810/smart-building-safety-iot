@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": "Nhom 1 - PHY00007",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": -4.76,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -137.6,
+      "left": 188,
+      "attrs": { "pins": "i2c" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "lcd1:GND", "esp:GND.1", "black", [ "h-48", "v192" ] ],
+    [ "lcd1:VCC", "esp:5V", "red", [ "h-67.2", "v220.8" ] ],
+    [ "lcd1:SDA", "esp:21", "green", [ "h-19.2", "v144" ] ],
+    [ "lcd1:SCL", "esp:22", "blue", [ "h-28.8", "v105.6" ] ]
+  ],
+  "dependencies": {}
+}

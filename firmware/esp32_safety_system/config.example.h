@@ -24,16 +24,16 @@
 #define MQTT_CLIENT_ID  "nhom1_esp32_safety_01"
 
 // --- 3. Quy ước MQTT Topics ---
-#define TOPIC_LCD       "esp32/lcd"
-#define TOPIC_GAS       "esp32/gas"
-#define TOPIC_TEMP      "esp32/temp"
-#define TOPIC_BUZZER    "esp32/buzzer"
-#define TOPIC_DOOR_CMD  "esp32/door_cmd"
-#define TOPIC_SECURITY  "esp32/security"
+#define TOPIC_LCD       "nhom1/esp32/lcd"
+#define TOPIC_GAS       "nhom1/esp32/gas"
+#define TOPIC_TEMP      "nhom1/esp32/temp"
+#define TOPIC_BUZZER    "nhom1/esp32/buzzer"
+#define TOPIC_DOOR_CMD  "nhom1/esp32/door_cmd"
+#define TOPIC_SECURITY  "nhom1/esp32/security"
 
 // --- 4. Ngưỡng an toàn & Bảo mật cửa ---
 #define GAS_THRESHOLD_PPM   400
-#define TEMP_THRESHOLD_C    50.0
+#define TEMP_THRESHOLD_C    45.0
 #define DOOR_PIN_SECRET     "1234"
 
 #endif // CONFIG_H

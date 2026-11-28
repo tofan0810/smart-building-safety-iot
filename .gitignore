@@ -2,6 +2,7 @@
 NỘP/
 Toan/
 tham khảo/
+mybrain.md
 
 # --- File chứa thông tin nhạy cảm (API Key, Token, WiFi Password) ---
 firmware/esp32_safety_system/config.h

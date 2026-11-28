@@ -1,8 +1,7 @@
 # 🛡️ HỆ THỐNG QUẢN LÝ AN TOÀN KHU VỰC TÒA NHÀ (SMART BUILDING SAFETY SYSTEM)
 
-> **Môn học:** Vật lý cho Công nghệ thông tin (`PHY00007`) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM  
-> **Giảng viên hướng dẫn:** ThS. Cao Xuân Nam – ThS. Đặng Hoài Thương  
-> **Nhóm thực hiện (Nhóm 01):**
+> **Môn học:** Vật lý cho Công nghệ thông tin (`PHY00007`) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM**Giảng viên hướng dẫn:** ThS. Cao Xuân Nam – ThS. Đặng Hoài Thương**Nhóm thực hiện (Nhóm 01):**
+>
 > - **Nguyễn Khánh Toàn** (`24127252`) — *Nhóm trưởng*
 > - **Nguyễn Tiến Cường** (`24127337`) — *Thành viên*
 
@@ -33,29 +32,26 @@
 ├── cloud/                                     # Script Cloud (Supabase SQL, Google Apps Script)
 ├── fusion360/                                 # File CAD 3D (STEP/STL/3MF) & tài liệu thiết kế hộp
 ├── yêu cầu/                                   # Quy định đồ án cuối kỳ & yêu cầu thuyết minh
-├── NỘP/                                       # (Ignored) Hồ sơ Proposal, sơ đồ hệ thống & wireframe
-├── Toan/                                      # (Ignored) Tài liệu & lộ trình riêng của Toàn
-└── tham khảo/                                 # (Ignored) Tài liệu tham khảo & mẫu cũ
 ```
 
 ---
 
 ## 3. Phân công chức năng & Luồng xử lý (12 ID)
 
-| ID | Thành phần / Dịch vụ | Loại | Phân loại Quy chế | Người phụ trách |
-| :---: | :--- | :---: | :--- | :---: |
-| **1** | **Màn hình LCD 1602 (I2C)** | Output | Căn bản (Web $\to$ ESP32 $\to$ Output) | Nguyễn Khánh Toàn |
-| **2** | **Cảm biến khí Gas MQ-2** | Input | Căn bản (Input $\to$ ESP32 $\to$ Web) | Nguyễn Tiến Cường |
-| **3** | **Keypad 4x4 & Servo SG90** | Input/Output | Nâng cao #1 (Input $\to$ ESP32 $\to$ Output) | Nguyễn Tiến Cường |
-| **4** | **Cảm biến nhiệt độ DS18B20** | Input | Nâng cao #2 (Input $\to$ ESP32 $\to$ Web) | Nguyễn Khánh Toàn |
-| **5** | **Còi báo Buzzer 5V** | Output | Nâng cao #3 (Web $\to$ ESP32 $\to$ Output) | Nguyễn Tiến Cường |
-| **6** | **ThingSpeak Cloud (Ghi dữ liệu)** | Cloud | Nâng cao #4 (Lưu dữ liệu theo thời gian) | Nguyễn Tiến Cường |
-| **7** | **ThingSpeak API (Vẽ biểu đồ)** | Cloud | Nâng cao #5 (Khai thác Cloud vẽ Chart) | Nguyễn Khánh Toàn |
-| **8** | **Pushsafer / Telegram Bot API** | Notification | Nâng cao #6 (Thông báo đẩy nhanh) | Nguyễn Tiến Cường |
-| **9** | **Google Apps Script (Gmail)** | Notification | Nâng cao #7 (Thông báo Email độc lập) | Nguyễn Tiến Cường |
-| **10** | **Google Gemini API** | AI | Nâng cao #8 (Chatbot AI ngữ cảnh thực) | Nguyễn Khánh Toàn |
-| **11** | **Supabase (PostgreSQL)** | Database | Nâng cao #9 (Đăng ký / Đăng nhập bảo mật) | Nguyễn Khánh Toàn |
-| **12** | **OV2640 & face-api.js** | AI Vision | Nâng cao #11 (Nhận diện khuôn mặt) | Nguyễn Tiến Cường |
+|      ID      | Thành phần / Dịch vụ                   |    Loại    | Phân loại Quy chế                               |  Người phụ trách  |
+| :----------: | :----------------------------------------- | :----------: | :------------------------------------------------- | :-------------------: |
+| **1** | **Màn hình LCD 1602 (I2C)**        |    Output    | Căn bản (Web $\to$ ESP32 $\to$ Output)       | Nguyễn Khánh Toàn |
+| **2** | **Cảm biến khí Gas MQ-2**         |    Input    | Căn bản (Input $\to$ ESP32 $\to$ Web)        | Nguyễn Tiến Cường |
+| **3** | **Keypad 4x4 & Servo SG90**          | Input/Output | Nâng cao #1 (Input $\to$ ESP32 $\to$ Output)  | Nguyễn Tiến Cường |
+| **4** | **Cảm biến nhiệt độ DS18B20**   |    Input    | Nâng cao #2 (Input $\to$ ESP32 $\to$ Web)     | Nguyễn Khánh Toàn |
+| **5** | **Còi báo Buzzer 5V**              |    Output    | Nâng cao #3 (Web $\to$ ESP32 $\to$ Output)    | Nguyễn Tiến Cường |
+| **6** | **ThingSpeak Cloud (Ghi dữ liệu)** |    Cloud    | Nâng cao #4 (Lưu dữ liệu theo thời gian)      | Nguyễn Tiến Cường |
+| **7** | **ThingSpeak API (Vẽ biểu đồ)**  |    Cloud    | Nâng cao #5 (Khai thác Cloud vẽ Chart)          | Nguyễn Khánh Toàn |
+| **8** | **Pushsafer / Telegram Bot API**     | Notification | Nâng cao #6 (Thông báo đẩy nhanh)             | Nguyễn Tiến Cường |
+| **9** | **Google Apps Script (Gmail)**       | Notification | Nâng cao #7 (Thông báo Email độc lập)        | Nguyễn Tiến Cường |
+| **10** | **Google Gemini API**                |      AI      | Nâng cao #8 (Chatbot AI ngữ cảnh thực)         | Nguyễn Khánh Toàn |
+| **11** | **Supabase (PostgreSQL)**            |   Database   | Nâng cao #9 (Đăng ký / Đăng nhập bảo mật) | Nguyễn Khánh Toàn |
+| **12** | **OV2640 & face-api.js**             |  AI Vision  | Nâng cao #11 (Nhận diện khuôn mặt)            | Nguyễn Tiến Cường |
 
 ---
 
@@ -65,14 +61,14 @@
 [Cảm biến / Cơ cấu chấp hành] <---> [ESP32-CAM] <===(MQTT Broker)===> [Node-RED Backend] <---> [Web Dashboard / Cloud / AI]
 ```
 
-| MQTT Topic | Hướng truyền | Định dạng Payload ví dụ | Chức năng |
-| :--- | :---: | :--- | :--- |
-| `esp32/lcd` | Node-RED $\to$ ESP32 | `"XIN CHAO QUY KHACH"` | Hiển thị thông điệp lên LCD 1602 (tối đa 32 ký tự) |
-| `esp32/gas` | ESP32 $\to$ Node-RED | `{"gas": 215, "unit": "ppm"}` | Gửi nồng độ khí Gas MQ-2 theo thời gian thực |
-| `esp32/temp` | ESP32 $\to$ Node-RED | `{"temp": 29.5}` | Gửi nhiệt độ môi trường từ DS18B20 |
-| `esp32/buzzer` | Node-RED $\to$ ESP32 | `"ON"` / `"OFF"` | Bật/tắt còi báo động từ xa |
-| `esp32/door_cmd` | Node-RED $\to$ ESP32 | `"UNLOCK"` | Mở cửa khẩn cấp / mở cửa từ xa |
-| `esp32/security` | ESP32 $\to$ Node-RED | `"WARNING: Nhap sai PIN 3 lan!"` | Cảnh báo an ninh khi bị dò mã PIN |
+| MQTT Topic               |    Hướng truyền    | Định dạng Payload ví dụ       | Chức năng                                                  |
+| :----------------------- | :--------------------: | :--------------------------------- | :----------------------------------------------------------- |
+| `nhom1/esp32/lcd`      | Node-RED $\to$ ESP32 | `"XIN CHAO QUY KHACH"`           | Hiển thị thông điệp lên LCD 1602 (tối đa 32 ký tự) |
+| `nhom1/esp32/gas`      | ESP32 $\to$ Node-RED | `{"gas": 215}`                   | Gửi nồng độ khí Gas MQ-2 theo thời gian thực (ppm)    |
+| `nhom1/esp32/temp`     | ESP32 $\to$ Node-RED | `{"temperature": 28.5}`          | Gửi nhiệt độ môi trường từ DS18B20 (°C)             |
+| `nhom1/esp32/buzzer`   | Node-RED $\to$ ESP32 | `"ON"` / `"OFF"`               | Bật/tắt còi báo động từ xa                            |
+| `nhom1/esp32/door_cmd` | Node-RED $\to$ ESP32 | `"UNLOCK"`                       | Mở cửa khẩn cấp / mở cửa từ xa                        |
+| `nhom1/esp32/security` | ESP32 $\to$ Node-RED | `"WARNING: Nhap sai PIN 3 lan!"` | Cảnh báo an ninh khi bị dò mã PIN                       |
 
 ---
 

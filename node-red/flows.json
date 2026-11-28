@@ -1,0 +1,640 @@
+[
+    {
+        "id": "e9a320c9f7a9795b",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "5cbed9f238193e2b",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "b756e8be10aa5974",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "e50b14832e57ddce",
+        "type": "ui-page",
+        "name": "Smart Building Safety",
+        "ui": "5cbed9f238193e2b",
+        "path": "/",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "b756e8be10aa5974",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "67104a22422d5d25",
+        "type": "ui-group",
+        "name": "Dieu khien thiet bi",
+        "page": "e50b14832e57ddce",
+        "width": 6,
+        "height": 1,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "3d47322d31bdc1ec",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "2c781a57eb296a29",
+        "type": "ui-group",
+        "name": "Vung B - Khi Gas MQ-2",
+        "page": "e50b14832e57ddce",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "7d1fee8a147ff318",
+        "type": "ui-group",
+        "name": "Vung C: Cam bien nhiet do",
+        "page": "e50b14832e57ddce",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "5c441a584c7a54a3",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "Gia lap Gas 450",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "450",
+        "payloadType": "num",
+        "x": 1040,
+        "y": 420,
+        "wires": [
+            [
+                "ca04ffef01418d28"
+            ]
+        ]
+    },
+    {
+        "id": "ca04ffef01418d28",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "Cooldown 60s",
+        "func": "const THRESHOLD = 400;\nconst COOLDOWN_MS = 60000;\n\nconst token = env.get(\"TELEGRAM_BOT_TOKEN\");\nconst chatId = env.get(\"TELEGRAM_CHAT_ID\");\n\nif (!token || !chatId) {\n    node.error(\"Thieu TELEGRAM_BOT_TOKEN hoac TELEGRAM_CHAT_ID! Hay chay Node-RED bang .\\\\node-red\\\\start.ps1\");\n    return null;\n}\n\nlet gas = Number(msg.payload);\nlet now = Date.now();\nlet lastAlert = context.get(\"lastAlert\") || 0;\n\nif (gas > THRESHOLD && (now - lastAlert >= COOLDOWN_MS)) {\n    context.set(\"lastAlert\", now);\n    msg.url = `https://api.telegram.org/bot${token}/sendMessage`;\n    msg.headers = { \"Content-Type\": \"application/json\" };\n    msg.payload = {\n        chat_id: chatId,\n        text: `⚠️ CẢNH BÁO KHÍ GAS!\\nNồng độ đo được: ${gas} ppm (Vượt ngưỡng ${THRESHOLD} ppm)`\n    };\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1020,
+        "y": 580,
+        "wires": [
+            [
+                "92f924f5c686e898"
+            ]
+        ]
+    },
+    {
+        "id": "92f924f5c686e898",
+        "type": "http request",
+        "z": "e9a320c9f7a9795b",
+        "name": "Gui Telegram",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1530,
+        "y": 520,
+        "wires": [
+            [
+                "b12f7f26d16185af"
+            ]
+        ]
+    },
+    {
+        "id": "b12f7f26d16185af",
+        "type": "debug",
+        "z": "e9a320c9f7a9795b",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1720,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "2a7538d04030e98a",
+        "type": "ui-text-input",
+        "z": "e9a320c9f7a9795b",
+        "group": "67104a22422d5d25",
+        "name": "Gui tin nhan len LCD 1602",
+        "label": "Gui tin nhan len LCD 1602",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "topic": "topic",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 420,
+        "y": 360,
+        "wires": [
+            [
+                "2bce180239c6c877"
+            ]
+        ]
+    },
+    {
+        "id": "2bce180239c6c877",
+        "type": "mqtt out",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "topic": "nhom1/esp32/lcd",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "3d47322d31bdc1ec",
+        "x": 690,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "9f5ee1ab27e471be",
+        "type": "ui-switch",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "label": "Coi bao dong (Buzzer 5V)",
+        "group": "67104a22422d5d25",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 410,
+        "y": 440,
+        "wires": [
+            [
+                "c5af8593fdc59d01"
+            ]
+        ]
+    },
+    {
+        "id": "c5af8593fdc59d01",
+        "type": "mqtt out",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "topic": "nhom1/esp32/buzzer",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "3d47322d31bdc1ec",
+        "x": 700,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "5478623e64cb6b13",
+        "type": "mqtt in",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "topic": "nhom1/esp32/#",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "3d47322d31bdc1ec",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 460,
+        "y": 520,
+        "wires": [
+            [
+                "6fdba83ab29ba76f"
+            ]
+        ]
+    },
+    {
+        "id": "6fdba83ab29ba76f",
+        "type": "debug",
+        "z": "e9a320c9f7a9795b",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "05bbf1408b40df23",
+        "type": "mqtt in",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "topic": "nhom1/esp32/gas",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "3d47322d31bdc1ec",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 470,
+        "y": 620,
+        "wires": [
+            [
+                "dbf3dec8a3f75a12"
+            ]
+        ]
+    },
+    {
+        "id": "dbf3dec8a3f75a12",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "Boc khi Gas",
+        "func": "msg.topic = \"gas\";\nmsg.payload = Number(msg.payload.gas);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 620,
+        "wires": [
+            [
+                "0c59300eaa0c9747",
+                "ca04ffef01418d28"
+            ]
+        ]
+    },
+    {
+        "id": "0c59300eaa0c9747",
+        "type": "ui-gauge",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "group": "2c781a57eb296a29",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Nong do Khi Gas (ppm)",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ppm",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "200",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "400",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "1000",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 910,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d790c6fd0918e035",
+        "type": "mqtt in",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "topic": "nhom1/esp32/temp",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "3d47322d31bdc1ec",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 470,
+        "y": 820,
+        "wires": [
+            [
+                "3ba6d7ae8dea78c5"
+            ]
+        ]
+    },
+    {
+        "id": "3ba6d7ae8dea78c5",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "Xu ly Nhiet do",
+        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nlet status = (temp > 45.0) ? \"🔴 CẢNH BÁO (> 45°C)\" : \"🟢 BÌNH THƯỜNG (≤ 45°C)\";\n\nlet msgValue = { topic: \"temp\", payload: `${temp.toFixed(1)} °C` };\nlet msgStatus = { payload: status };\n\nreturn [msgValue, msgStatus];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 700,
+        "y": 820,
+        "wires": [
+            [
+                "4b37e72f71fd82f2"
+            ],
+            [
+                "2e41a71cb5bdd2ec"
+            ]
+        ]
+    },
+    {
+        "id": "4b37e72f71fd82f2",
+        "type": "ui-text",
+        "z": "e9a320c9f7a9795b",
+        "group": "7d1fee8a147ff318",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Nhiet do phong thuc te",
+        "label": "Nhiet do phong thuc te",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 940,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "2e41a71cb5bdd2ec",
+        "type": "ui-text",
+        "z": "e9a320c9f7a9795b",
+        "group": "7d1fee8a147ff318",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Trang thai nhiet",
+        "label": "Trang thai nhiet",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 920,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "c791e08cf8e84795",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"temp\": 31.5}",
+        "payloadType": "json",
+        "x": 530,
+        "y": 940,
+        "wires": [
+            [
+                "3ba6d7ae8dea78c5"
+            ]
+        ]
+    },
+    {
+        "id": "1802c61a556f62fd",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"gas\": 460}",
+        "payloadType": "json",
+        "x": 530,
+        "y": 720,
+        "wires": [
+            [
+                "dbf3dec8a3f75a12"
+            ]
+        ]
+    }
+]
