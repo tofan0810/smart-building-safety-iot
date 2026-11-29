@@ -10,7 +10,7 @@
     {
         "id": "5cbed9f238193e2b",
         "type": "ui-base",
-        "name": "My Dashboard",
+        "name": "He Thong Giam Sat An Toan Toa Nha",
         "path": "/dashboard",
         "appIcon": "",
         "includeClientData": true,
@@ -32,24 +32,24 @@
         "type": "ui-theme",
         "name": "Default Theme",
         "colors": {
-            "surface": "#fcfcfd",
-            "primary": "#0d74ce",
-            "bgPage": "#f9f9fb",
+            "surface": "#ffffff",
+            "primary": "#1e293b",
+            "bgPage": "#f1f5f9",
             "groupBg": "#ffffff",
-            "groupOutline": "#d9d9e0"
+            "groupOutline": "#cbd5e1"
         },
         "sizes": {
             "density": "default",
-            "pagePadding": "12px",
-            "groupGap": "12px",
-            "groupBorderRadius": "4px",
+            "pagePadding": "16px",
+            "groupGap": "16px",
+            "groupBorderRadius": "10px",
             "widgetGap": "12px"
         }
     },
     {
         "id": "e50b14832e57ddce",
         "type": "ui-page",
-        "name": "Smart Building Safety",
+        "name": "HỆ THỐNG GIÁM SÁT AN TOÀN TÒA NHÀ THÔNG MINH",
         "ui": "5cbed9f238193e2b",
         "path": "/",
         "icon": "home",
@@ -84,9 +84,57 @@
         "disabled": "false"
     },
     {
+        "id": "2c781a57eb296a29",
+        "type": "ui-group",
+        "name": "VÙNG B — ID 2: Đồng hồ Đo Khí Gas MQ-2",
+        "page": "e50b14832e57ddce",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "7d1fee8a147ff318",
+        "type": "ui-group",
+        "name": "VÙNG C — ID 4: Thẻ Giám sát Nhiệt độ DS18B20",
+        "page": "e50b14832e57ddce",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
         "id": "67104a22422d5d25",
         "type": "ui-group",
-        "name": "Dieu khien thiet bi",
+        "name": "VÙNG A — ID 1: Màn hình LCD 1602 I2C",
+        "page": "e50b14832e57ddce",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "9a12b3c4d5e6f701",
+        "type": "ui-group",
+        "name": "VÙNG D — ID 5: Còi Báo Động Khẩn Cấp (Buzzer 5V)",
         "page": "e50b14832e57ddce",
         "width": 6,
         "height": 1,
@@ -131,38 +179,6 @@
         "sessionExpiry": ""
     },
     {
-        "id": "2c781a57eb296a29",
-        "type": "ui-group",
-        "name": "Vung B - Khi Gas MQ-2",
-        "page": "e50b14832e57ddce",
-        "width": 6,
-        "height": 1,
-        "order": 1,
-        "showTitle": true,
-        "className": "",
-        "visible": "true",
-        "disabled": "false",
-        "groupType": "default",
-        "keepLoaded": false,
-        "tab": ""
-    },
-    {
-        "id": "7d1fee8a147ff318",
-        "type": "ui-group",
-        "name": "Vung C: Cam bien nhiet do",
-        "page": "e50b14832e57ddce",
-        "width": 6,
-        "height": 1,
-        "order": 2,
-        "showTitle": true,
-        "className": "",
-        "visible": "true",
-        "disabled": "false",
-        "groupType": "default",
-        "keepLoaded": false,
-        "tab": ""
-    },
-    {
         "id": "5c441a584c7a54a3",
         "type": "inject",
         "z": "e9a320c9f7a9795b",
@@ -183,8 +199,8 @@
         "topic": "",
         "payload": "450",
         "payloadType": "num",
-        "x": 1040,
-        "y": 420,
+        "x": 920,
+        "y": 140,
         "wires": [
             [
                 "ca04ffef01418d28"
@@ -203,8 +219,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1020,
-        "y": 580,
+        "x": 1140,
+        "y": 140,
         "wires": [
             [
                 "92f924f5c686e898"
@@ -227,8 +243,8 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 1530,
-        "y": 520,
+        "x": 1350,
+        "y": 140,
         "wires": [
             [
                 "b12f7f26d16185af"
@@ -247,8 +263,8 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1720,
-        "y": 520,
+        "x": 1540,
+        "y": 140,
         "wires": []
     },
     {
@@ -256,28 +272,87 @@
         "type": "ui-text-input",
         "z": "e9a320c9f7a9795b",
         "group": "67104a22422d5d25",
-        "name": "Gui tin nhan len LCD 1602",
-        "label": "Gui tin nhan len LCD 1602",
-        "order": 2,
-        "width": 0,
-        "height": 0,
-        "topic": "topic",
-        "topicType": "msg",
+        "name": "Nhap tin nhan LCD",
+        "label": "Nhập nội dung lời nhắn ra trước cửa (Tối đa 32 ký tự):",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "topic": "input",
+        "topicType": "str",
         "mode": "text",
         "tooltip": "",
-        "delay": 300,
-        "passthru": true,
-        "sendOnDelay": false,
+        "delay": 150,
+        "passthru": false,
+        "sendOnDelay": true,
         "sendOnBlur": true,
-        "sendOnEnter": true,
+        "sendOnEnter": false,
         "className": "",
-        "clearable": false,
+        "clearable": true,
         "sendOnClear": false,
         "icon": "",
         "iconPosition": "left",
         "iconInnerPosition": "inside",
-        "x": 420,
-        "y": 360,
+        "x": 200,
+        "y": 290,
+        "wires": [
+            [
+                "a1b2c3d4e5f60001"
+            ]
+        ]
+    },
+    {
+        "id": "a1b2c3d4e5f60020",
+        "type": "ui-button",
+        "z": "e9a320c9f7a9795b",
+        "group": "67104a22422d5d25",
+        "name": "Btn Gui LCD",
+        "label": "GỬI TIN NHẮN LÊN MÀN HÌNH LCD 1602",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "#ffffff",
+        "bgcolor": "#1e293b",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "SEND",
+        "payloadType": "str",
+        "topic": "send",
+        "topicType": "str",
+        "buttonColor": "#1e293b",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 200,
+        "y": 350,
+        "wires": [
+            [
+                "a1b2c3d4e5f60001"
+            ]
+        ]
+    },
+    {
+        "id": "a1b2c3d4e5f60001",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "Luu & Gui LCD",
+        "func": "if (msg.topic === \"input\") {\n    context.set(\"lcdText\", String(msg.payload || \"\").slice(0, 32));\n    return null;\n}\n\nif (msg.topic === \"send\") {\n    let text = context.get(\"lcdText\") || \"\";\n    if (!text) return null;\n    msg.payload = text;\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 320,
         "wires": [
             [
                 "2bce180239c6c877"
@@ -288,7 +363,7 @@
         "id": "2bce180239c6c877",
         "type": "mqtt out",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "MQTT Out LCD",
         "topic": "nhom1/esp32/lcd",
         "qos": "",
         "retain": "",
@@ -298,20 +373,20 @@
         "correl": "",
         "expiry": "",
         "broker": "3d47322d31bdc1ec",
-        "x": 690,
-        "y": 360,
+        "x": 680,
+        "y": 280,
         "wires": []
     },
     {
         "id": "9f5ee1ab27e471be",
         "type": "ui-switch",
         "z": "e9a320c9f7a9795b",
-        "name": "",
-        "label": "Coi bao dong (Buzzer 5V)",
-        "group": "67104a22422d5d25",
+        "name": "Switch Buzzer",
+        "label": "TRẠNG THÁI CÒI BÁO ĐỘNG (ON / OFF)",
+        "group": "9a12b3c4d5e6f701",
         "order": 1,
-        "width": 0,
-        "height": 0,
+        "width": 6,
+        "height": 1,
         "passthru": false,
         "decouple": false,
         "topic": "topic",
@@ -323,15 +398,95 @@
         "onvalue": "ON",
         "onvalueType": "str",
         "onicon": "",
-        "oncolor": "",
+        "oncolor": "#e11d48",
         "offvalue": "OFF",
         "offvalueType": "str",
         "officon": "",
-        "offcolor": "",
-        "x": 410,
-        "y": 440,
+        "offcolor": "#64748b",
+        "x": 420,
+        "y": 480,
         "wires": [
             [
+                "c5af8593fdc59d01"
+            ]
+        ]
+    },
+    {
+        "id": "b1c2d3e4f5a60003",
+        "type": "ui-button",
+        "z": "e9a320c9f7a9795b",
+        "group": "9a12b3c4d5e6f701",
+        "name": "Btn Buzzer ON",
+        "label": "BẬT CÒI HÚ KHẨN CẤP (ON)",
+        "order": 2,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "#ffffff",
+        "bgcolor": "#e11d48",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "ON",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "#e11d48",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 200,
+        "y": 460,
+        "wires": [
+            [
+                "9f5ee1ab27e471be",
+                "c5af8593fdc59d01"
+            ]
+        ]
+    },
+    {
+        "id": "b1c2d3e4f5a60004",
+        "type": "ui-button",
+        "z": "e9a320c9f7a9795b",
+        "group": "9a12b3c4d5e6f701",
+        "name": "Btn Buzzer OFF",
+        "label": "TẮT CÒI TỪ XA (OFF)",
+        "order": 3,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "#ffffff",
+        "bgcolor": "#475569",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "OFF",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "#475569",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 200,
+        "y": 520,
+        "wires": [
+            [
+                "9f5ee1ab27e471be",
                 "c5af8593fdc59d01"
             ]
         ]
@@ -340,7 +495,7 @@
         "id": "c5af8593fdc59d01",
         "type": "mqtt out",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "MQTT Out Buzzer",
         "topic": "nhom1/esp32/buzzer",
         "qos": "",
         "retain": "",
@@ -350,15 +505,15 @@
         "correl": "",
         "expiry": "",
         "broker": "3d47322d31bdc1ec",
-        "x": 700,
-        "y": 440,
+        "x": 690,
+        "y": 480,
         "wires": []
     },
     {
         "id": "5478623e64cb6b13",
         "type": "mqtt in",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "Test MQTT All",
         "topic": "nhom1/esp32/#",
         "qos": "2",
         "datatype": "auto-detect",
@@ -367,8 +522,8 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 460,
-        "y": 520,
+        "x": 200,
+        "y": 600,
         "wires": [
             [
                 "6fdba83ab29ba76f"
@@ -387,15 +542,15 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 640,
-        "y": 520,
+        "x": 420,
+        "y": 600,
         "wires": []
     },
     {
         "id": "05bbf1408b40df23",
         "type": "mqtt in",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "MQTT In Gas",
         "topic": "nhom1/esp32/gas",
         "qos": "2",
         "datatype": "json",
@@ -404,8 +559,8 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 470,
-        "y": 620,
+        "x": 200,
+        "y": 140,
         "wires": [
             [
                 "dbf3dec8a3f75a12"
@@ -417,19 +572,22 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Boc khi Gas",
-        "func": "msg.topic = \"gas\";\nmsg.payload = Number(msg.payload.gas);\nreturn msg;",
-        "outputs": 1,
+        "func": "let gas = Number(msg.payload.gas);\nlet status = (gas > 400) ? \"🔴 TRẠNG THÁI: VƯỢT NGƯỠNG! (> 400 ppm)\"\n           : (gas >= 200) ? \"🟡 TRẠNG THÁI: CẢNH BÁO (200 – 400 ppm)\"\n           : \"🟢 TRẠNG THÁI: AN TOÀN (< 200 ppm)\";\n\nreturn [{ topic: \"gas\", payload: gas }, { payload: status }];",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 670,
-        "y": 620,
+        "x": 410,
+        "y": 140,
         "wires": [
             [
                 "0c59300eaa0c9747",
                 "ca04ffef01418d28"
+            ],
+            [
+                "c1d2e3f4a5b60005"
             ]
         ]
     },
@@ -437,17 +595,17 @@
         "id": "0c59300eaa0c9747",
         "type": "ui-gauge",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "Gauge Gas MQ-2",
         "group": "2c781a57eb296a29",
         "order": 1,
         "value": "payload",
         "valueType": "msg",
-        "width": 3,
-        "height": 3,
+        "width": 6,
+        "height": 4,
         "gtype": "gauge-half",
         "gstyle": "needle",
-        "title": "Nong do Khi Gas (ppm)",
-        "alwaysShowTitle": false,
+        "title": "Nồng độ Khí Gas Thời gian thực",
+        "alwaysShowTitle": true,
         "floatingTitlePosition": "top-left",
         "units": "ppm",
         "icon": "",
@@ -456,42 +614,66 @@
         "segments": [
             {
                 "from": "0",
-                "color": "#5cd65c",
-                "text": "",
+                "color": "#16a34a",
+                "text": "An toàn",
                 "textType": "label"
             },
             {
                 "from": "200",
-                "color": "#ffc800",
-                "text": "",
+                "color": "#eab308",
+                "text": "Cảnh báo",
                 "textType": "label"
             },
             {
                 "from": "400",
-                "color": "#ea5353",
-                "text": "",
+                "color": "#dc2626",
+                "text": "Nguy hiểm",
                 "textType": "label"
             }
         ],
         "min": 0,
         "max": "1000",
-        "sizeThickness": 16,
+        "sizeThickness": 20,
         "sizeGap": 4,
         "sizeKeyThickness": 8,
         "styleRounded": true,
         "styleGlow": false,
         "className": "",
-        "x": 910,
-        "y": 680,
+        "x": 670,
+        "y": 100,
         "wires": [
             []
         ]
     },
     {
+        "id": "c1d2e3f4a5b60005",
+        "type": "ui-text",
+        "z": "e9a320c9f7a9795b",
+        "group": "2c781a57eb296a29",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "name": "Trang thai Gas",
+        "label": "Đánh giá môi trường",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "",
+        "fontSize": 15,
+        "color": "#0f172a",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 670,
+        "y": 180,
+        "wires": []
+    },
+    {
         "id": "d790c6fd0918e035",
         "type": "mqtt in",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "MQTT In Temp",
         "topic": "nhom1/esp32/temp",
         "qos": "2",
         "datatype": "json",
@@ -500,8 +682,8 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 470,
-        "y": 820,
+        "x": 200,
+        "y": 720,
         "wires": [
             [
                 "3ba6d7ae8dea78c5"
@@ -513,21 +695,24 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Xu ly Nhiet do",
-        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nlet status = (temp > 45.0) ? \"🔴 CẢNH BÁO (> 45°C)\" : \"🟢 BÌNH THƯỜNG (≤ 45°C)\";\n\nlet msgValue = { topic: \"temp\", payload: `${temp.toFixed(1)} °C` };\nlet msgStatus = { payload: status };\n\nreturn [msgValue, msgStatus];",
-        "outputs": 2,
+        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nlet status = (temp > 45.0) ? \"🔴 CẢNH BÁO (> 45°C)\" : \"🟢 BÌNH THƯỜNG (≤ 45°C)\";\nlet nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });\n\nreturn [\n    { topic: \"temp\", payload: `${temp.toFixed(1)} °C` },\n    { payload: status },\n    { payload: nowStr }\n];",
+        "outputs": 3,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 700,
-        "y": 820,
+        "x": 420,
+        "y": 720,
         "wires": [
             [
                 "4b37e72f71fd82f2"
             ],
             [
                 "2e41a71cb5bdd2ec"
+            ],
+            [
+                "d1e2f3a4b5c60013"
             ]
         ]
     },
@@ -536,23 +721,23 @@
         "type": "ui-text",
         "z": "e9a320c9f7a9795b",
         "group": "7d1fee8a147ff318",
-        "order": 0,
-        "width": 0,
-        "height": 0,
+        "order": 1,
+        "width": 3,
+        "height": 4,
         "name": "Nhiet do phong thuc te",
-        "label": "Nhiet do phong thuc te",
+        "label": "Nhiệt độ phòng thực tế",
         "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
+        "layout": "col-center",
+        "style": true,
         "font": "",
-        "fontSize": 16,
-        "color": "#717171",
+        "fontSize": 42,
+        "color": "#0369a1",
         "wrapText": false,
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 940,
-        "y": 760,
+        "x": 700,
+        "y": 680,
         "wires": []
     },
     {
@@ -560,66 +745,105 @@
         "type": "ui-text",
         "z": "e9a320c9f7a9795b",
         "group": "7d1fee8a147ff318",
-        "order": 0,
-        "width": 0,
-        "height": 0,
+        "order": 2,
+        "width": 3,
+        "height": 1,
         "name": "Trang thai nhiet",
-        "label": "Trang thai nhiet",
+        "label": "Trạng thái nhiệt",
         "format": "{{msg.payload}}",
         "layout": "row-spread",
-        "style": false,
+        "style": true,
         "font": "",
-        "fontSize": 16,
-        "color": "#717171",
+        "fontSize": 14,
+        "color": "#0f172a",
         "wrapText": false,
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 920,
+        "x": 680,
+        "y": 730,
+        "wires": []
+    },
+    {
+        "id": "d1e2f3a4b5c60014",
+        "type": "ui-text",
+        "z": "e9a320c9f7a9795b",
+        "group": "7d1fee8a147ff318",
+        "order": 3,
+        "width": 3,
+        "height": 1,
+        "name": "Nguong canh bao nhiet",
+        "label": "Ngưỡng cảnh báo",
+        "format": "> 45.0 °C",
+        "layout": "row-spread",
+        "style": true,
+        "font": "",
+        "fontSize": 14,
+        "color": "#334155",
+        "wrapText": false,
+        "className": "",
+        "value": "> 45.0 °C",
+        "valueType": "str",
+        "x": 700,
+        "y": 830,
+        "wires": []
+    },
+    {
+        "id": "d1e2f3a4b5c60015",
+        "type": "ui-text",
+        "z": "e9a320c9f7a9795b",
+        "group": "7d1fee8a147ff318",
+        "order": 4,
+        "width": 3,
+        "height": 1,
+        "name": "Do phan giai nhiet",
+        "label": "Độ phân giải",
+        "format": "12-bit (±0.5 °C)",
+        "layout": "row-spread",
+        "style": true,
+        "font": "",
+        "fontSize": 14,
+        "color": "#334155",
+        "wrapText": false,
+        "className": "",
+        "value": "12-bit (±0.5 °C)",
+        "valueType": "str",
+        "x": 690,
         "y": 880,
         "wires": []
     },
     {
-        "id": "c791e08cf8e84795",
-        "type": "inject",
+        "id": "d1e2f3a4b5c60013",
+        "type": "ui-text",
         "z": "e9a320c9f7a9795b",
-        "name": "",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "{\"temp\": 31.5}",
-        "payloadType": "json",
-        "x": 530,
-        "y": 940,
-        "wires": [
-            [
-                "3ba6d7ae8dea78c5"
-            ]
-        ]
+        "group": "7d1fee8a147ff318",
+        "order": 5,
+        "width": 3,
+        "height": 1,
+        "name": "Gio cap nhat nhiet",
+        "label": "Gói tin nhận lúc",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "",
+        "fontSize": 14,
+        "color": "#475569",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 690,
+        "y": 780,
+        "wires": []
     },
     {
         "id": "1802c61a556f62fd",
         "type": "inject",
         "z": "e9a320c9f7a9795b",
-        "name": "",
+        "name": "Test JSON Gas 460",
         "props": [
             {
                 "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
             }
         ],
         "repeat": "",
@@ -629,11 +853,36 @@
         "topic": "",
         "payload": "{\"gas\": 460}",
         "payloadType": "json",
-        "x": 530,
-        "y": 720,
+        "x": 200,
+        "y": 200,
         "wires": [
             [
                 "dbf3dec8a3f75a12"
+            ]
+        ]
+    },
+    {
+        "id": "c791e08cf8e84795",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "Test JSON Temp 31.5",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"temp\": 31.5}",
+        "payloadType": "json",
+        "x": 200,
+        "y": 780,
+        "wires": [
+            [
+                "3ba6d7ae8dea78c5"
             ]
         ]
     }
