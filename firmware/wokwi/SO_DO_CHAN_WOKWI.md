@@ -122,9 +122,9 @@ byte colPins[4] = {19, 18, 17, 16}; // C1, C2, C3, C4
 
 | Thiết bị | Hướng truyền | MQTT Topic | Ví dụ Payload |
 | :--- | :---: | :--- | :--- |
-| **LCD 1602 (ID 1)** | Node-RED $\to$ ESP32 | `nhom1/esp32/lcd` | `"XIN CHAO QUY KHACH"` |
-| **Gas MQ-2 (ID 2)** | ESP32 $\to$ Node-RED | `nhom1/esp32/gas` | `{"gas": 450}` |
-| **DS18B20 (ID 4)** | ESP32 $\to$ Node-RED | `nhom1/esp32/temp` | `{"temperature": 31.5}` |
-| **Buzzer 5V (ID 5)** | Node-RED $\to$ ESP32 | `nhom1/esp32/buzzer` | `"ON"` / `"OFF"` |
-| **Servo SG90 (ID 3)** | Node-RED $\to$ ESP32 | `nhom1/esp32/door_cmd` | `"UNLOCK"` |
-| **Keypad 4x4 (ID 3)** | ESP32 $\to$ Node-RED | `nhom1/esp32/security` | `"WARNING: Nhap sai PIN 3 lan! Khoa ban phim 60s"` |
+| **LCD 1602 (ID 1)** | Node-RED $\to$ ESP32 | `nhom1_24127252_24127260/esp32/lcd` | `"XIN CHAO QUY KHACH"` |
+| **Gas MQ-2 (ID 2)** | ESP32 $\to$ Node-RED | `nhom1_24127252_24127260/esp32/gas` | `{"gas": 450}` |
+| **DS18B20 (ID 4)** | ESP32 $\to$ Node-RED | `nhom1_24127252_24127260/esp32/temp` | `{"temperature": 31.5}` |
+| **Buzzer 5V (ID 5)** | Node-RED $\to$ ESP32 | `nhom1_24127252_24127260/esp32/buzzer` | `"ON"` / `"OFF"` |
+| **Servo SG90 (ID 3)** | Node-RED $\to$ ESP32 | `nhom1_24127252_24127260/esp32/door_cmd` | `"UNLOCK"` |
+| **Keypad 4x4 (ID 3)** | ESP32 $\to$ Node-RED | `nhom1_24127252_24127260/esp32/security` | `"WARNING: Nhap sai PIN 3 lan! Khoa ban phim 60s"` |

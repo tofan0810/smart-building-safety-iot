@@ -179,47 +179,71 @@
         "sessionExpiry": ""
     },
     {
-        "id": "5c441a584c7a54a3",
-        "type": "inject",
-        "z": "e9a320c9f7a9795b",
-        "name": "Gia lap Gas 450",
-        "props": [
+        "id": "eb0514361fcc4f9c",
+        "type": "ui-page",
+        "name": "Biểu đồ ThingSpeak & Nhật ký Cảnh báo",
+        "ui": "5cbed9f238193e2b",
+        "path": "/analytics",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "b756e8be10aa5974",
+        "breakpoints": [
             {
-                "p": "payload"
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
             },
             {
-                "p": "topic",
-                "vt": "str"
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
             }
         ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "450",
-        "payloadType": "num",
-        "x": 920,
-        "y": 140,
-        "wires": [
-            [
-                "ca04ffef01418d28"
-            ]
-        ]
+        "tabs": [],
+        "order": 2,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "7553bdefe073b30e",
+        "type": "ui-group",
+        "name": "VÙNG F - ID 8: Gửi cảnh báo khẩn cấp về điện thoại",
+        "page": "eb0514361fcc4f9c",
+        "width": 12,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
     },
     {
         "id": "ca04ffef01418d28",
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Cooldown 60s",
-        "func": "const THRESHOLD = 400;\nconst COOLDOWN_MS = 60000;\n\nconst token = env.get(\"TELEGRAM_BOT_TOKEN\");\nconst chatId = env.get(\"TELEGRAM_CHAT_ID\");\n\nif (!token || !chatId) {\n    node.error(\"Thieu TELEGRAM_BOT_TOKEN hoac TELEGRAM_CHAT_ID! Hay chay Node-RED bang .\\\\node-red\\\\start.ps1\");\n    return null;\n}\n\nlet gas = Number(msg.payload);\nlet now = Date.now();\nlet lastAlert = context.get(\"lastAlert\") || 0;\n\nif (gas > THRESHOLD && (now - lastAlert >= COOLDOWN_MS)) {\n    context.set(\"lastAlert\", now);\n    msg.url = `https://api.telegram.org/bot${token}/sendMessage`;\n    msg.headers = { \"Content-Type\": \"application/json\" };\n    msg.payload = {\n        chat_id: chatId,\n        text: `⚠️ CẢNH BÁO KHÍ GAS!\\nNồng độ đo được: ${gas} ppm (Vượt ngưỡng ${THRESHOLD} ppm)`\n    };\n    return msg;\n}\n\nreturn null;",
+        "func": "const GAS_THRESHOLD = 400;\nconst TEMP_THRESHOLD = 45.0;\nconst COOLDOWN_MS = 60000;\n\nconst token = env.get(\"TELEGRAM_BOT_TOKEN\");\nconst chatId = env.get(\"TELEGRAM_CHAT_ID\");\n\nif (!token || !chatId) {\n    node.error(\"Thieu TELEGRAM_BOT_TOKEN hoac TELEGRAM_CHAT_ID! Hay chay Node-RED bang .\\\\node-red\\\\start.ps1\");\n    return null;\n}\n\nlet isTemp = (msg.topic === \"temp\");\nlet val = parseFloat(msg.payload);\nif (isNaN(val)) return null;\n\n// 1. Cap nhat gia tri moi nhat vao bo nho chung cua Flow\nif (isTemp) flow.set(\"latestTemp\", val);\nelse flow.set(\"latestGas\", val);\n\n// 2. Doc dong thoi CA HAI thong so Gas va Nhiet do hien tai\nlet gas = flow.get(\"latestGas\");\nlet temp = flow.get(\"latestTemp\");\n\nlet gasDanger = (gas !== undefined && gas > GAS_THRESHOLD);\nlet tempDanger = (temp !== undefined && temp > TEMP_THRESHOLD);\n\nif (!gasDanger && !tempDanger) return null;\n\n// 3. Xac dinh 3 muc canh bao: KEP (BOTH) / GAS / TEMP\nlet levelKey = (gasDanger && tempDanger) ? \"BOTH\" : (gasDanger ? \"GAS\" : \"TEMP\");\nlet now = Date.now();\nlet lastAlert = context.get(\"lastAlert\") || 0;\nlet lastLevel = context.get(\"lastLevel\") || \"\";\n\n// Cho phep gui neu da qua 60s HOAC su co vua leo thang len muc KEP (BOTH)\nlet escalatedToBoth = (levelKey === \"BOTH\" && lastLevel !== \"BOTH\");\nif ((now - lastAlert >= COOLDOWN_MS) || escalatedToBoth) {\n    context.set(\"lastAlert\", now);\n    context.set(\"lastLevel\", levelKey);\n\n    let text = \"\";\n    let alertLevel = \"\";\n\n    if (levelKey === \"BOTH\") {\n        alertLevel = \"🚨 KHẨN CẤP KÉP (GAS + QUÁ NHIỆT)\";\n        text = `🚨 CẢNH BÁO KHẨN CẤP KÉP (GAS & QUÁ NHIỆT)!\\n- Khí Gas: ${gas} ppm (Vượt ${GAS_THRESHOLD} ppm)\\n- Nhiệt độ: ${Number(temp).toFixed(1)} °C (Vượt ${TEMP_THRESHOLD} °C)\\nVui lòng kiểm tra và sơ tán ngay!`;\n    } else if (levelKey === \"GAS\") {\n        alertLevel = \"🔴 NGUY HIỂM GAS (> 400 ppm)\";\n        text = `⚠️ CẢNH BÁO KHÍ GAS!\\nNồng độ đo được: ${gas} ppm (Vượt ngưỡng ${GAS_THRESHOLD} ppm)`;\n    } else {\n        alertLevel = \"🔥 QUÁ NHIỆT (> 45°C)\";\n        text = `🔥 CẢNH BÁO QUÁ NHIỆT!\\nNhiệt độ đo được: ${Number(temp).toFixed(1)} °C (Vượt ngưỡng ${TEMP_THRESHOLD} °C)`;\n    }\n\n    msg.url = `https://api.telegram.org/bot${token}/sendMessage`;\n    msg.headers = { \"Content-Type\": \"application/json\" };\n    msg.payload = { chat_id: chatId, text: text };\n    msg.alertLevel = alertLevel;\n    msg.alertText = text;\n    return msg;\n}\n\nreturn null;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1140,
+        "x": 1340,
         "y": 140,
         "wires": [
             [
@@ -243,11 +267,12 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 1350,
+        "x": 1570,
         "y": 140,
         "wires": [
             [
-                "b12f7f26d16185af"
+                "b12f7f26d16185af",
+                "3cae2244fc02eafe"
             ]
         ]
     },
@@ -263,7 +288,7 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1540,
+        "x": 1780,
         "y": 140,
         "wires": []
     },
@@ -364,7 +389,7 @@
         "type": "mqtt out",
         "z": "e9a320c9f7a9795b",
         "name": "MQTT Out LCD",
-        "topic": "nhom1/esp32/lcd",
+        "topic": "nhom1_24127252_24127260/esp32/lcd",
         "qos": "",
         "retain": "",
         "respTopic": "",
@@ -496,7 +521,7 @@
         "type": "mqtt out",
         "z": "e9a320c9f7a9795b",
         "name": "MQTT Out Buzzer",
-        "topic": "nhom1/esp32/buzzer",
+        "topic": "nhom1_24127252_24127260/esp32/buzzer",
         "qos": "",
         "retain": "",
         "respTopic": "",
@@ -514,7 +539,7 @@
         "type": "mqtt in",
         "z": "e9a320c9f7a9795b",
         "name": "Test MQTT All",
-        "topic": "nhom1/esp32/#",
+        "topic": "nhom1_24127252_24127260/esp32/#",
         "qos": "2",
         "datatype": "auto-detect",
         "broker": "3d47322d31bdc1ec",
@@ -551,7 +576,7 @@
         "type": "mqtt in",
         "z": "e9a320c9f7a9795b",
         "name": "MQTT In Gas",
-        "topic": "nhom1/esp32/gas",
+        "topic": "nhom1_24127252_24127260/esp32/gas",
         "qos": "2",
         "datatype": "json",
         "broker": "3d47322d31bdc1ec",
@@ -572,7 +597,7 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Boc khi Gas",
-        "func": "let gas = Number(msg.payload.gas);\nlet status = (gas > 400) ? \"🔴 TRẠNG THÁI: VƯỢT NGƯỠNG! (> 400 ppm)\"\n           : (gas >= 200) ? \"🟡 TRẠNG THÁI: CẢNH BÁO (200 – 400 ppm)\"\n           : \"🟢 TRẠNG THÁI: AN TOÀN (< 200 ppm)\";\n\nreturn [{ topic: \"gas\", payload: gas }, { payload: status }];",
+        "func": "let gas = Number(msg.payload.gas);\nflow.set(\"latestGas\", gas);\nlet status = (gas > 400) ? \"🔴 TRẠNG THÁI: VƯỢT NGƯỠNG! (> 400 ppm)\"\n           : (gas >= 200) ? \"🟡 TRẠNG THÁI: CẢNH BÁO (200 – 400 ppm)\"\n           : \"🟢 TRẠNG THÁI: AN TOÀN (< 200 ppm)\";\n\nreturn [{ topic: \"gas\", payload: gas }, { payload: status }];",
         "outputs": 2,
         "timeout": 0,
         "noerr": 0,
@@ -674,7 +699,7 @@
         "type": "mqtt in",
         "z": "e9a320c9f7a9795b",
         "name": "MQTT In Temp",
-        "topic": "nhom1/esp32/temp",
+        "topic": "nhom1_24127252_24127260/esp32/temp",
         "qos": "2",
         "datatype": "json",
         "broker": "3d47322d31bdc1ec",
@@ -682,8 +707,8 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 200,
-        "y": 720,
+        "x": 920,
+        "y": 340,
         "wires": [
             [
                 "3ba6d7ae8dea78c5"
@@ -695,18 +720,19 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Xu ly Nhiet do",
-        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nlet status = (temp > 45.0) ? \"🔴 CẢNH BÁO (> 45°C)\" : \"🟢 BÌNH THƯỜNG (≤ 45°C)\";\nlet nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });\n\nreturn [\n    { topic: \"temp\", payload: `${temp.toFixed(1)} °C` },\n    { payload: status },\n    { payload: nowStr }\n];",
+        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nflow.set(\"latestTemp\", temp);\nlet status = (temp > 45.0) ? \"🔴 CẢNH BÁO (> 45°C)\" : \"🟢 BÌNH THƯỜNG (≤ 45°C)\";\nlet nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });\n\nreturn [\n    { topic: \"temp\", payload: `${temp.toFixed(1)} °C` },\n    { payload: status },\n    { payload: nowStr }\n];",
         "outputs": 3,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 420,
-        "y": 720,
+        "x": 1140,
+        "y": 340,
         "wires": [
             [
-                "4b37e72f71fd82f2"
+                "4b37e72f71fd82f2",
+                "ca04ffef01418d28"
             ],
             [
                 "2e41a71cb5bdd2ec"
@@ -725,7 +751,7 @@
         "width": 3,
         "height": 4,
         "name": "Nhiet do phong thuc te",
-        "label": "Nhiệt độ phòng thực tế",
+        "label": "Nhiệt độ phòng ",
         "format": "{{msg.payload}}",
         "layout": "col-center",
         "style": true,
@@ -736,8 +762,8 @@
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 700,
-        "y": 680,
+        "x": 1420,
+        "y": 300,
         "wires": []
     },
     {
@@ -760,8 +786,8 @@
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 680,
-        "y": 730,
+        "x": 1400,
+        "y": 350,
         "wires": []
     },
     {
@@ -784,32 +810,8 @@
         "className": "",
         "value": "> 45.0 °C",
         "valueType": "str",
-        "x": 700,
-        "y": 830,
-        "wires": []
-    },
-    {
-        "id": "d1e2f3a4b5c60015",
-        "type": "ui-text",
-        "z": "e9a320c9f7a9795b",
-        "group": "7d1fee8a147ff318",
-        "order": 4,
-        "width": 3,
-        "height": 1,
-        "name": "Do phan giai nhiet",
-        "label": "Độ phân giải",
-        "format": "12-bit (±0.5 °C)",
-        "layout": "row-spread",
-        "style": true,
-        "font": "",
-        "fontSize": 14,
-        "color": "#334155",
-        "wrapText": false,
-        "className": "",
-        "value": "12-bit (±0.5 °C)",
-        "valueType": "str",
-        "x": 690,
-        "y": 880,
+        "x": 1420,
+        "y": 450,
         "wires": []
     },
     {
@@ -817,7 +819,7 @@
         "type": "ui-text",
         "z": "e9a320c9f7a9795b",
         "group": "7d1fee8a147ff318",
-        "order": 5,
+        "order": 4,
         "width": 3,
         "height": 1,
         "name": "Gio cap nhat nhiet",
@@ -832,8 +834,8 @@
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 690,
-        "y": 780,
+        "x": 1410,
+        "y": 400,
         "wires": []
     },
     {
@@ -865,7 +867,7 @@
         "id": "c791e08cf8e84795",
         "type": "inject",
         "z": "e9a320c9f7a9795b",
-        "name": "Test JSON Temp 31.5",
+        "name": "Test JSON Temp 51.5",
         "props": [
             {
                 "p": "payload"
@@ -876,14 +878,61 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"temp\": 31.5}",
+        "payload": "{\"temp\": 51.5}",
         "payloadType": "json",
-        "x": 200,
-        "y": 780,
+        "x": 920,
+        "y": 400,
         "wires": [
             [
                 "3ba6d7ae8dea78c5"
             ]
+        ]
+    },
+    {
+        "id": "3cae2244fc02eafe",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "Ghi Nhat ky Su co",
+        "func": "let logs = context.get(\"logs\") || [];\nlet nowStr = new Date().toLocaleString('vi-VN', { hour12: false });\n\nlet gas = flow.get(\"latestGas\");\nlet temp = flow.get(\"latestTemp\");\nlet gasStr = (gas !== undefined) ? `${gas} ppm` : \"-- ppm\";\nlet tempStr = (temp !== undefined) ? `${Number(temp).toFixed(1)} °C` : \"-- °C\";\n\nlet isOk = (msg.payload && msg.payload.ok === true);\nlet newRow = {\n    \"Thời gian xảy ra\": nowStr,\n    \"Thông số ghi nhận\": `Gas: ${gasStr} | ${tempStr}`,\n    \"Mức độ sự cố\": msg.alertLevel || \"🔴 NGUY HIỂM\",\n    \"Nội dung bản tin\": msg.alertText || \"Cảnh báo vượt ngưỡng\",\n    \"Trạng thái gửi API\": isOk ? \"✅ Đã đẩy về Điện thoại\" : \"❌ Lỗi gửi API\"\n};\n\nlogs.unshift(newRow);\nif (logs.length > 20) logs.pop();\ncontext.set(\"logs\", logs);\n\nmsg.payload = logs;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1810,
+        "y": 240,
+        "wires": [
+            [
+                "4a1623f8c87ee00d"
+            ]
+        ]
+    },
+    {
+        "id": "4a1623f8c87ee00d",
+        "type": "ui-table",
+        "z": "e9a320c9f7a9795b",
+        "group": "7553bdefe073b30e",
+        "name": "Bang Nhat ky Su co",
+        "label": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "append",
+        "className": "",
+        "x": 2060,
+        "y": 240,
+        "wires": [
+            []
         ]
     }
 ]
