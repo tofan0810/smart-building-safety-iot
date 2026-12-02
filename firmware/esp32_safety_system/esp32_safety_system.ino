@@ -3,7 +3,7 @@
  * DO AN VAT LY CHO CONG NGHE THONG TIN (PHY00007) - NHOM 01
  * De tai: He thong Giam sat An toan Khu vuc Toa nha Thong minh
  * Vai tro file nay: "Nhac truong" (Main) ket noi Wi-Fi, MQTT va dieu phoi cac module
- * Tien do hien tai: Chang 3 - Buoc 3A (Wi-Fi + MQTT + Module lcd_display.h)
+ * Tien do hien tai: Chang 3 - Buoc 3D (LCD + Buzzer + Gas MQ-2 + Nhiet do DS18B20 + Auto Alarm)
  * ============================================================================
  */
 
@@ -20,10 +20,17 @@
 
 #include "pins.h"               // Quy hoach chan GPIO (tach rieng Wokwi va ESP32-CAM)
 #include "lcd_display.h"        // Module dieu khien man hinh LCD 1602 I2C (ID 1 - Toan)
+#include "buzzer_alarm.h"       // Module dieu khien coi bao dong Buzzer (ID 5 - Toan)
+#include "gas_sensor.h"         // Module doc cam bien khi Gas MQ-2 (ID 2 - Cuong)
+#include "temp_sensor.h"        // Module doc cam bien nhiet do DS18B20 (ID 4 - Toan)
 
-// --- 2. KHOI TAO DOI TUONG MANG ---
+// --- 2. KHOI TAO DOI TUONG MANG & BIEN THOI GIAN ---
 WiFiClient espClient;           // Kenh ket noi mang TCP/IP qua Wi-Fi
 PubSubClient client(espClient); // Client MQTT hoat dong tren kenh TCP espClient
+
+unsigned long lastSensorMillis = 0;
+const unsigned long SENSOR_INTERVAL_MS = 2000; // Doc & gui du lieu moi 2 giay
+bool autoAlarmTriggered = false;               // Theo doi trang thai coi tu dong (ID 5)
 
 /*
  * ============================================================================
@@ -49,6 +56,10 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   if (String(topic) == TOPIC_LCD) {
     lcdShowMessage(msg);
   }
+  // Dieu phoi: Neu dung topic Buzzer (ID 5) -> goi module buzzer_alarm.h bat/tat coi
+  else if (String(topic) == TOPIC_BUZZER) {
+    buzzerHandleCommand(msg);
+  }
 }
 
 /*
@@ -66,6 +77,7 @@ void reconnectMQTT() {
     if (client.connect(clientId.c_str())) {
       Serial.println(" Thanh cong!");
       client.subscribe(TOPIC_LCD);        // Dang ky nghe lenh hien thi LCD
+      client.subscribe(TOPIC_BUZZER);     // Dang ky nghe lenh bat/tat coi Buzzer
     } else {
       Serial.print(" That bai, rc=");
       Serial.print(client.state());
@@ -84,8 +96,11 @@ void reconnectMQTT() {
 void setup() {
   Serial.begin(115200);                   // Mo cong Serial Monitor (115200 bps)
 
-  // 1. Khoi tao module man hinh LCD 1602 (goi tu lcd_display.h)
+  // 1. Khoi tao cac module phan cung
   lcdInit(PIN_I2C_SDA, PIN_I2C_SCL);
+  buzzerInit(PIN_BUZZER);
+  gasInit(PIN_MQ2_ADC);
+  tempInit(PIN_DS18B20);
 
   // 2. Ket noi Wi-Fi
   Serial.print("Dang ket noi Wi-Fi: ");
@@ -119,4 +134,47 @@ void loop() {
 
   // BAT BUOC: Duy tri goi tin keep-alive va lang nghe lenh moi tu Broker
   client.loop();
+
+  // Doc & gui du lieu cam bien dinh ky moi 2 giay (khong dung delay de tranh treo MQTT)
+  unsigned long now = millis();
+  if (now - lastSensorMillis >= SENSOR_INTERVAL_MS) {
+    lastSensorMillis = now;
+
+    // 1. Doc & gui khi Gas MQ-2 (ID 2)
+    int gasPpm = gasReadPpm();
+    String gasPayload = "{\"gas\": " + String(gasPpm) + "}";
+    client.publish(TOPIC_GAS, gasPayload.c_str());
+
+    Serial.print("Gui len Web [");
+    Serial.print(TOPIC_GAS);
+    Serial.print("]: ");
+    Serial.println(gasPayload);
+
+    // 2. Doc & gui nhiet do DS18B20 (ID 4)
+    float tempC = tempReadCelsius();
+    bool tempValid = (tempC != DEVICE_DISCONNECTED_C && tempC > -55.0);
+    if (tempValid) {
+      String tempPayload = "{\"temperature\": " + String(tempC, 1) + "}";
+      client.publish(TOPIC_TEMP, tempPayload.c_str());
+
+      Serial.print("Gui len Web [");
+      Serial.print(TOPIC_TEMP);
+      Serial.print("]: ");
+      Serial.println(tempPayload);
+    } else {
+      Serial.println("[DS18B20] Loi doc nhiet do (-127C)! Kiem tra day DQ va tro keo 4.7k.");
+    }
+
+    // 3. Logic tu dong bat/tat coi Buzzer (ID 5): Gas > 400 ppm HOAC Nhiet do > 45.0 C
+    bool danger = (gasPpm > GAS_THRESHOLD_PPM) || (tempValid && tempC > TEMP_THRESHOLD_C);
+    if (danger && !autoAlarmTriggered) {
+      autoAlarmTriggered = true;
+      buzzerSetState(true);
+      Serial.println("[AUTO ALARM] Phat hien nguy hiem (Gas/Nhiet do vuot nguong) -> TU DONG BAT COI!");
+    } else if (!danger && autoAlarmTriggered) {
+      autoAlarmTriggered = false;
+      buzzerSetState(false);
+      Serial.println("[AUTO ALARM] Chi so tro ve an toan -> TU DONG TAT COI.");
+    }
+  }
 }
