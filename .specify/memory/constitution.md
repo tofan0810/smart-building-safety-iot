@@ -33,9 +33,10 @@
   - MQTT topics defined in `config.example.h` / `config.h` and JSON payloads (`{"gas": <int>}`, `{"temperature": <float>}`) expected by `node-red/flows.json`.
 - Servo hardware contract: `ESP32Servo` (`50 Hz`, `500–2400 µs`), `0°` = Locked, `90°` = Unlocked, pre-positioned to `0°` before `attach()` to prevent startup jitter.
 
-### V. Secret Hygiene & Proposal Traceability
-- Never commit real Wi-Fi credentials, PINs, Telegram tokens, or ThingSpeak API keys to tracked files.
-- Keep all configurable secrets in gitignored `config.h` (firmware) and `.env` (Node-RED), with safe placeholders in `config.example.h` and `.env.example`.
+### V. Configuration-Driven Parameters, Secret Hygiene & Proposal Traceability
+- **No Hardcoded Parameters:** All tunable runtime parameters (PINs, thresholds, timers/durations, retry/attempt limits, servo angles, intervals, and service endpoints) MUST be defined in `config.example.h` / `config.h` (firmware) or `.env.example` / `.env` (Node-RED) and loaded into mutable runtime variables where appropriate so they can be adjusted from the Web in the future.
+- **No Unnecessary Rewrites of Teammates' Code:** When adding new features, preserve teammates' existing working modules (`pins.h`, `buzzer_alarm.h`, `gas_sensor.h`, `temp_sensor.h`, `node-red/flows.json`) and use additive hooks or minimal adjustments.
+- Never commit real Wi-Fi credentials, PINs, Telegram tokens, or ThingSpeak API keys to tracked files; keep safe placeholders in `config.example.h` and `.env.example`.
 - Every feature spec, plan, and task MUST trace directly to an ID in `NHOM1_24127252_24127337_PROPOSAL.pdf` (ID 1–ID 8).
 
 ---
