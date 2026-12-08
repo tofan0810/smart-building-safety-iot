@@ -50,4 +50,19 @@ void lcdShowMessage(const String& msg) {
   }
 }
 
+/*
+ * HAM: lcdShowTwoLines
+ * Nhiem vu: Hien thi ro rang 2 dong doc lap (moi dong toi da 16 ky tu)
+ *           phuc vu module Keypad / Emergency (ID 3) dung chung man hinh LCD.
+ */
+void lcdShowTwoLines(const String& line1, const String& line2) {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(line1.substring(0, 16));
+  if (line2.length() > 0) {
+    lcd.setCursor(0, 1);
+    lcd.print(line2.substring(0, 16));
+  }
+}
+
 #endif // LCD_DISPLAY_H

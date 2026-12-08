@@ -23,6 +23,7 @@
 #include "buzzer_alarm.h"       // Module dieu khien coi bao dong Buzzer (ID 5 - Toan)
 #include "gas_sensor.h"         // Module doc cam bien khi Gas MQ-2 (ID 2 - Cuong)
 #include "temp_sensor.h"        // Module doc cam bien nhiet do DS18B20 (ID 4 - Toan)
+#include "keypad_servo.h"       // Module khoa cua Keypad 4x4 & Servo SG90 (ID 3 - Cuong)
 
 // --- 2. KHOI TAO DOI TUONG MANG & BIEN THOI GIAN ---
 WiFiClient espClient;           // Kenh ket noi mang TCP/IP qua Wi-Fi
@@ -52,9 +53,9 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   Serial.print("]: ");
   Serial.println(msg);
 
-  // Dieu phoi: Neu dung topic LCD (ID 1) -> goi module lcd_display.h hien thi
+  // Dieu phoi: Neu dung topic LCD (ID 1) -> luu & hien thi (uu tien Keypad/Emergency ID 3)
   if (String(topic) == TOPIC_LCD) {
-    lcdShowMessage(msg);
+    doorSetWebMessage(msg);
   }
   // Dieu phoi: Neu dung topic Buzzer (ID 5) -> goi module buzzer_alarm.h bat/tat coi
   else if (String(topic) == TOPIC_BUZZER) {
@@ -101,6 +102,7 @@ void setup() {
   buzzerInit(PIN_BUZZER);
   gasInit(PIN_MQ2_ADC);
   tempInit(PIN_DS18B20);
+  doorInit(DOOR_PIN_SECRET, DOOR_MASTER_PIN);
 
   // 2. Ket noi Wi-Fi
   Serial.print("Dang ket noi Wi-Fi: ");
@@ -117,7 +119,7 @@ void setup() {
   client.setCallback(mqttCallback);
 
   // 4. Bao san sang tren man hinh LCD
-  lcdShowMessage("San sang! (MQTT)");
+  doorSetWebMessage("San sang! (MQTT)");
 }
 
 /*
@@ -134,6 +136,11 @@ void loop() {
 
   // BAT BUOC: Duy tri goi tin keep-alive va lang nghe lenh moi tu Broker
   client.loop();
+
+  // Xu ly ban phim Keypad 4x4 & chot cua Servo SG90 (ID 3 - non-blocking)
+  if (doorLoop()) {
+    client.publish(TOPIC_SECURITY, "WARNING: Nhap sai PIN 3 lan!");
+  }
 
   // Doc & gui du lieu cam bien dinh ky moi 2 giay (khong dung delay de tranh treo MQTT)
   unsigned long now = millis();
@@ -165,8 +172,11 @@ void loop() {
       Serial.println("[DS18B20] Loi doc nhiet do (-127C)! Kiem tra day DQ va tro keo 4.7k.");
     }
 
-    // 3. Logic tu dong bat/tat coi Buzzer (ID 5): Gas > 400 ppm HOAC Nhiet do > 45.0 C
-    bool danger = (gasPpm > GAS_THRESHOLD_PPM) || (tempValid && tempC > TEMP_THRESHOLD_C);
+    // 3. Logic tu dong bat/tat coi Buzzer (ID 5) & mo cua khan cap (ID 3): Gas > 400 ppm HOAC Nhiet do > 45.0 C
+    bool gasDanger = (gasPpm > GAS_THRESHOLD_PPM);
+    bool tempDanger = (tempValid && tempC > TEMP_THRESHOLD_C);
+    bool danger = gasDanger || tempDanger;
+    doorSetEmergency(gasDanger, tempDanger, gasPpm, tempC);
     if (danger && !autoAlarmTriggered) {
       autoAlarmTriggered = true;
       buzzerSetState(true);
