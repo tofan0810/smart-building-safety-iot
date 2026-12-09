@@ -2,6 +2,9 @@
 NỘP/
 Toan/
 tham khảo/
+remote/
+.specify/
+.agents/
 mybrain.md
 
 # --- File chứa thông tin nhạy cảm (API Key, Token, WiFi Password) ---
