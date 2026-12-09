@@ -43,8 +43,8 @@ Trước khi thầy gọi nhóm vào hoặc ngồi xuống bàn vấn đáp, **m
 * **Tác phong:** Trả lời tự tin, dõng dạc, bắt đầu bằng *"Dạ thưa thầy..."*.
 * **Quy tắc "Của ai người nấy nói":**
   - Câu hỏi chung về dự án / thiết kế tổng thể / mục tiêu / báo cáo $\rightarrow$ **Toàn** (Nhóm trưởng) chủ động mở đầu, sau đó Cường bổ sung.
-  - Câu hỏi về **LCD 1602 (ID 1), Cảm biến nhiệt độ DS18B20 (ID 4), ThingSpeak REST API Chart (ID 7), Telegram Push Notification (ID 8)** $\rightarrow$ **Toàn** trả lời 100%.
-  - Câu hỏi về **Cảm biến khí Gas MQ-2 (ID 2), Keypad 4x4 & Servo 9G (ID 3), Còi Buzzer 5V (ID 5), ThingSpeak HTTP POST Cloud (ID 6)** $\rightarrow$ **Cường** trả lời 100%.
+  - Câu hỏi về **LCD 1602 (ID 1), Cảm biến nhiệt độ DS18B20 (ID 4), Còi Buzzer 5V (ID 5), Telegram Push Notification (ID 8)** $\rightarrow$ **Toàn** trả lời 100%.
+  - Câu hỏi về **Cảm biến khí Gas MQ-2 (ID 2), Keypad 4x4 & Servo 9G (ID 3), ThingSpeak HTTP POST Cloud (ID 6), ThingSpeak REST API Chart (ID 7)** $\rightarrow$ **Cường** trả lời 100%.
 * **Bổ trợ:** Nếu bạn mình bị khựng 3-5 giây, bạn còn lại nhẹ nhàng đỡ lời: *"Dạ em xin phép bổ sung thêm ý của bạn là..."*. Tuyệt đối không ngắt lời hay cãi nhau trước mặt thầy.
 
 ---
@@ -142,9 +142,9 @@ Trước khi thầy gọi nhóm vào hoặc ngồi xuống bàn vấn đáp, **m
 | **(2)** | **Cảm biến khí Gas MQ-2**            | Cảm biến ngửi khí gas và tạo ra mức điện áp tương ứng $\rightarrow$ ESP32 đo mức điện áp này (chân GPIO34) rồi đổi ra chỉ số nồng độ ppm $\rightarrow$ gửi lên Web để cập nhật đồng hồ đo (Xanh <200, Vàng 200-400, Đỏ >400). | **Cường** (CB) |
 | **(3)** | **Keypad 4x4 & Servo 9G**               | **2 cách mở cửa:**<br>1. Bấm 4 số trên bàn phím $\rightarrow$ ESP32 kiểm tra đúng mật khẩu $\rightarrow$ điều khiển động cơ Servo quay 90° mở chốt, sau 5 giây tự khóa lại (nhập sai 3 lần tự khóa bàn phím 30 giây).<br>2. **Mở khẩn cấp:** Khi Gas > 400 ppm hoặc Nhiệt > 45 °C, ESP32 tự mở chốt Servo 90° ngay để thoát hiểm. | **Cường** (NC) |
 | **(4)** | **Nhiệt độ DS18B20**                 | Cảm biến đo nhiệt độ phòng rồi gửi số liệu qua 1 dây dữ liệu (GPIO4) về ESP32 $\rightarrow$ ESP32 gửi lên Web để hiện lên thẻ nhiệt độ (Bình thường $\le$ 45 °C, Báo động > 45 °C).                                                  |  **Toàn** (NC)  |
-| **(5)** | **Còi báo Buzzer 5V**                 | **2 cách kêu:** Bật hoặc tắt từ xa bằng nút công tắc trên Web **HOẶC** tự động hú còi tại chỗ (qua chân GPIO12) ngay khi phát hiện khí gas vượt mức an toàn (> 400 ppm).                                                                     | **Cường** (NC) |
+| **(5)** | **Còi báo Buzzer 5V**                 | **2 cách kêu:** Bật hoặc tắt từ xa bằng nút công tắc trên Web **HOẶC** tự động hú còi tại chỗ (qua chân GPIO25) ngay khi phát hiện khí gas vượt mức an toàn (> 400 ppm) hoặc nhiệt độ > 45 °C.                                                                     | **Toàn** (NC) |
 | **(6)** | **Ghi dữ liệu ThingSpeak**            | Cứ mỗi 60 giây, Node-RED gom 2 chỉ số Gas và Nhiệt độ $\rightarrow$ gửi lên máy chủ đám mây ThingSpeak để lưu lại làm dữ liệu lịch sử theo thời gian.                                                                                          | **Cường** (NC) |
-| **(7)** | **Truy xuất ThingSpeak Line Chart**    | Trang Web (qua Node-RED) lấy về 60 mốc dữ liệu gần nhất (tương ứng 60 phút) từ ThingSpeak $\rightarrow$ vẽ thành biểu đồ đường để người dùng theo dõi sự thay đổi của Gas và Nhiệt độ.                                                   |  **Toàn** (NC)  |
+| **(7)** | **Truy xuất ThingSpeak Line Chart**    | Trang Web (qua Node-RED) lấy về 60 mốc dữ liệu gần nhất (tương ứng 60 phút) từ ThingSpeak $\rightarrow$ vẽ thành biểu đồ đường để người dùng theo dõi sự thay đổi của Gas và Nhiệt độ.                                                   | **Cường** (NC) |
 | **(8)** | **Cảnh báo khẩn cấp điện thoại** | Khi khí gas vượt ngưỡng nguy hiểm (> 400 ppm), hệ thống tự động nhắn tin khẩn cấp qua **Telegram** để báo động rung chuông ngay trên màn hình điện thoại của chủ nhà.                                                                   |  **Toàn** (NC)  |
 
 ---
@@ -198,14 +198,14 @@ Trước khi thầy gọi nhóm vào hoặc ngồi xuống bàn vấn đáp, **m
 * **Vùng D (Nút công tắc Bật/Tắt Còi):**
 
   - *Chức năng:* Nút gạt Switch Toggle kèm 2 nút nhấn cưỡng bức: `BẬT CÒI HÚ KHẨN CẤP (ON)` màu đỏ và `TẮT CÒI BÁO ĐỘNG TỪ XA (OFF)`.
-  - *Tương ứng:* **ID 5** (Nguyễn Tiến Cường).
+  - *Tương ứng:* **ID 5** (Nguyễn Khánh Toàn).
   - *Node kỹ thuật:* Dùng node `ui_switch` nối sang node `mqtt out` (topic `esp32/buzzer`).
 * **Vùng E (Biểu đồ đường Line Chart đa trục):**
 
   - *Chức năng:* Biểu đồ đường đa trục hiển thị dữ liệu lịch sử trong **60 phút gần nhất** (từ 19:45 đến 20:45, ứng với `results=60`), trực quan hóa đồng thời:
     + **Đường liền màu đỏ:** Nồng độ Khí Gas MQ-2 (ppm - Field 1).
     + **Đường nét đứt màu xanh:** Nhiệt độ DS18B20 (°C - Field 2).
-  - *Tương ứng:* **ID 6 & ID 7** (Tiến Cường ghi lên Cloud, Khánh Toàn kéo về vẽ Web).
+  - *Tương ứng:* **ID 6 & ID 7** (Nguyễn Tiến Cường ghi lên Cloud và kéo về vẽ Web).
   - *Node kỹ thuật:* Dùng node `http request` (GET `feeds.json?results=60`) qua hàm xử lý `function` format mảng rồi đưa vào node `ui_chart`.
 * **Vùng F (Bảng Nhật ký Cảnh báo An toàn):**
 
@@ -238,7 +238,7 @@ Trước khi thầy gọi nhóm vào hoặc ngồi xuống bàn vấn đáp, **m
 
 * **Trả lời:**
   - **Ghi dữ liệu (Write - ID 6 do Cường phụ trách):**Định kỳ mỗi 60 giây, Node-RED dùng node `http request` gửi phương thức **HTTP POST** lên endpoint:`https://api.thingspeak.com/update?api_key=WRITE_KEY&field1=185.4&field2=29.5`Máy chủ ThingSpeak kiểm tra `api_key` hợp lệ, lưu vào cơ sở dữ liệu và trả về mã HTTP `200 OK` cùng số `entry_id` mới.
-  - **Đọc dữ liệu (Read - ID 7 do Toàn phụ trách):**
+  - **Đọc dữ liệu (Read - ID 7 do Cường phụ trách):**
     Khi người dùng mở trang Lịch sử trên Web, Node-RED gửi **HTTP GET** lên endpoint:
     `https://api.thingspeak.com/channels/CHANNEL_ID/feeds.json?api_key=READ_KEY&results=60`
     Lấy đúng 60 bản ghi gần nhất (tương ứng 60 phút với chu kỳ ghi 60s). Máy chủ trả về chuỗi JSON chứa metadata của kênh và danh sách các bản ghi. Đoạn mã JavaScript trong node Function sẽ bóc tách mảng `feeds` để nạp dữ liệu vẽ biểu đồ đa trục `ui_chart`."*
