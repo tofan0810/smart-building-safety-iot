@@ -934,5 +934,308 @@
         "wires": [
             []
         ]
+    },
+    {
+        "id": "id6_inject_60s",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Chu ky 60s ThingSpeak",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 210,
+        "y": 720,
+        "wires": [
+            [
+                "id6_build_post"
+            ]
+        ]
+    },
+    {
+        "id": "id6_build_post",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Dong goi ThingSpeak",
+        "func": "const apiKey = env.get(\"THINGSPEAK_WRITE_API_KEY\");\nif (!apiKey || apiKey.startsWith(\"DAN_\")) { node.error(\"Thieu THINGSPEAK_WRITE_API_KEY\"); return null; }\n\nconst gas = flow.get(\"latestGas\");\nconst temp = flow.get(\"latestTemp\");\nif (gas === undefined && temp === undefined) return null;\n\nconst body = { api_key: apiKey };\nif (gas !== undefined) body.field1 = Number(gas);\nif (temp !== undefined) body.field2 = Number(Number(temp).toFixed(1));\n\nmsg.url = env.get(\"THINGSPEAK_WRITE_URL\") || \"https://api.thingspeak.com/update.json\";\nmsg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload = body;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 720,
+        "wires": [
+            [
+                "id6_http_post"
+            ]
+        ]
+    },
+    {
+        "id": "id6_http_post",
+        "type": "http request",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: POST ThingSpeak",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 740,
+        "y": 720,
+        "wires": [
+            [
+                "id6_debug_log"
+            ]
+        ]
+    },
+    {
+        "id": "id6_debug_log",
+        "type": "debug",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Log ThingSpeak",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "id7_group_chart",
+        "type": "ui-group",
+        "name": "VÙNG E — ID 6 & ID 7: Biểu đồ ThingSpeak (Gas & Nhiệt độ)",
+        "page": "eb0514361fcc4f9c",
+        "width": 12,
+        "height": 1,
+        "order": 0,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "id7_inject_60s",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID7: Doc ThingSpeak 60s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 210,
+        "y": 820,
+        "wires": [
+            [
+                "id7_build_get"
+            ]
+        ]
+    },
+    {
+        "id": "id7_btn_refresh",
+        "type": "ui-button",
+        "z": "e9a320c9f7a9795b",
+        "group": "id7_group_chart",
+        "name": "ID7: Lam moi Bieu do",
+        "label": "🔄 Làm mới dữ liệu",
+        "order": 1,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "#ffffff",
+        "bgcolor": "#0369a1",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "REFRESH",
+        "payloadType": "str",
+        "topic": "refresh",
+        "topicType": "str",
+        "buttonColor": "#0369a1",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 210,
+        "y": 880,
+        "wires": [
+            [
+                "id7_build_get"
+            ]
+        ]
+    },
+    {
+        "id": "id7_build_get",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID7: Tao URL GET",
+        "func": "const ch = env.get(\"THINGSPEAK_CHANNEL_ID\");\nconst key = env.get(\"THINGSPEAK_READ_API_KEY\");\nconst n = Number(env.get(\"THINGSPEAK_READ_RESULTS\")) || 60;\nif (!ch || !key || String(key).startsWith(\"DAN_\")) { node.error(\"Thieu CHANNEL_ID hoac READ_API_KEY\"); return null; }\n\nmsg.url = `https://api.thingspeak.com/channels/${ch}/feeds.json?api_key=${key}&results=${n}`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 840,
+        "wires": [
+            [
+                "id7_http_get"
+            ]
+        ]
+    },
+    {
+        "id": "id7_http_get",
+        "type": "http request",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID7: GET ThingSpeak",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 700,
+        "y": 840,
+        "wires": [
+            [
+                "id7_parse_feeds"
+            ]
+        ]
+    },
+    {
+        "id": "id7_parse_feeds",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID7: Tach du lieu Chart",
+        "func": "const feeds = (msg.payload && msg.payload.feeds) || [];\nconst data = [];\n\nfor (const f of feeds) {\n    const t = new Date(f.created_at).getTime();\n    if (isNaN(t)) continue;\n    if (f.field1 != null && f.field1 !== \"\") data.push({ series: \"Khí Gas (ppm)\", x: t, y: Number(f.field1) });\n    if (f.field2 != null && f.field2 !== \"\") data.push({ series: \"Nhiệt độ (°C)\", x: t, y: Number(f.field2) });\n}\n\nmsg.payload = data;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 840,
+        "wires": [
+            [
+                "id7_ui_chart",
+                "id7_debug_log"
+            ]
+        ]
+    },
+    {
+        "id": "id7_ui_chart",
+        "type": "ui-chart",
+        "z": "e9a320c9f7a9795b",
+        "group": "id7_group_chart",
+        "name": "ID7: Bieu do Gas & Nhiet do",
+        "label": "Biểu đồ Lịch sử Khí Gas (ppm) & Nhiệt độ (°C) — 60 điểm gần nhất",
+        "order": 2,
+        "chartType": "line",
+        "category": "series",
+        "categoryType": "property",
+        "xAxisLabel": "Thời gian",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "Giá trị (ppm / °C)",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "0",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "120",
+        "colors": [
+            "#dc2626",
+            "#0284c7"
+        ],
+        "textColor": [
+            "#334155"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e2e8f0"
+        ],
+        "gridColorDefault": true,
+        "width": 12,
+        "height": 6,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1230,
+        "y": 820,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "id7_debug_log",
+        "type": "debug",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID7: Log ThingSpeak",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1210,
+        "y": 880,
+        "wires": []
     }
 ]
