@@ -28,8 +28,6 @@
 #define TOPIC_GAS       "nhom1_24127252_24127260/esp32/gas"
 #define TOPIC_TEMP      "nhom1_24127252_24127260/esp32/temp"
 #define TOPIC_BUZZER    "nhom1_24127252_24127260/esp32/buzzer"
-#define TOPIC_DOOR_CMD  "nhom1_24127252_24127260/esp32/door_cmd"
-#define TOPIC_SECURITY  "nhom1_24127252_24127260/esp32/security"
 
 // --- 4. Ngưỡng an toàn & Bảo mật cửa ---
 #define GAS_THRESHOLD_PPM       400

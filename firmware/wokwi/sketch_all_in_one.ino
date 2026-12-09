@@ -37,7 +37,6 @@
 #define TOPIC_BUZZER    "nhom1_24127252_24127260/esp32/buzzer"
 #define TOPIC_GAS       "nhom1_24127252_24127260/esp32/gas"
 #define TOPIC_TEMP      "nhom1_24127252_24127260/esp32/temp"
-#define TOPIC_SECURITY  "nhom1_24127252_24127260/esp32/security"
 
 // Nguong canh bao an toan & Thong so khoa cua ID 3 (theo Proposal PDF)
 #define GAS_THRESHOLD_PPM       400
@@ -341,9 +340,7 @@ void loop() {
   }
   client.loop();
 
-  if (doorLoop()) {
-    client.publish(TOPIC_SECURITY, "WARNING: Nhap sai PIN 3 lan!");
-  }
+  doorLoop();
 
   unsigned long now = millis();
   if (now - lastSensorMillis >= SENSOR_INTERVAL_MS) {

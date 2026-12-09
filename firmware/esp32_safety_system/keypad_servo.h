@@ -98,7 +98,7 @@ void doorSetEmergency(bool gasDanger, bool tempDanger, int gasPpm, float tempC) 
   }
 }
 
-// Kiem tra ma PIN vua nhap (tra ve true neu vua bi khoa 30s de gui TOPIC_SECURITY)
+// Kiem tra ma PIN vua nhap (tra ve true neu vua bi khoa ban phim 30s)
 static bool _checkPin(unsigned long now) {
   bool lockedNow = false;
   if (_inputPin == _userPin || _inputPin == _masterPin) {

@@ -144,9 +144,7 @@ void loop() {
   client.loop();
 
   // Xu ly ban phim Keypad 4x4 & chot cua Servo SG90 (ID 3 - non-blocking)
-  if (doorLoop()) {
-    client.publish(TOPIC_SECURITY, "WARNING: Nhap sai PIN 3 lan!");
-  }
+  doorLoop();
 
   // Doc & gui du lieu cam bien dinh ky moi 2 giay (khong dung delay de tranh treo MQTT)
   unsigned long now = millis();
