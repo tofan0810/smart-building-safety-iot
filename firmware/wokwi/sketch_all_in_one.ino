@@ -10,6 +10,8 @@
  *   - MQUnifiedsensor
  *   - OneWire
  *   - DallasTemperature
+ *   - Keypad
+ *   - ESP32Servo
  * ============================================================================
  */
 
@@ -20,6 +22,8 @@
 #include <MQUnifiedsensor.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
+#include <Keypad.h>
+#include <ESP32Servo.h>
 
 // --- 1. CAU HINH WI-FI & MQTT (WOKWI) ---
 #define WIFI_SSID       "Wokwi-GUEST"
@@ -33,10 +37,20 @@
 #define TOPIC_BUZZER    "nhom1_24127252_24127260/esp32/buzzer"
 #define TOPIC_GAS       "nhom1_24127252_24127260/esp32/gas"
 #define TOPIC_TEMP      "nhom1_24127252_24127260/esp32/temp"
+#define TOPIC_SECURITY  "nhom1_24127252_24127260/esp32/security"
 
-// Nguong canh bao an toan (theo Proposal PDF)
-#define GAS_THRESHOLD_PPM   400
-#define TEMP_THRESHOLD_C    45.0
+// Nguong canh bao an toan & Thong so khoa cua ID 3 (theo Proposal PDF)
+#define GAS_THRESHOLD_PPM       400
+#define TEMP_THRESHOLD_C        45.0
+#define DOOR_PIN_SECRET         "1234"
+#define DOOR_MASTER_PIN         "9999"
+#define DOOR_AUTO_CLOSE_MS      5000
+#define KEYPAD_MAX_WRONG_TRIES  3
+#define KEYPAD_LOCK_DURATION_MS 30000
+#define KEYPAD_IDLE_TIMEOUT_MS  4000
+#define KEYPAD_FEEDBACK_MS      1200
+#define SERVO_LOCK_ANGLE        0
+#define SERVO_UNLOCK_ANGLE      90
 
 // --- 2. QUY HOACH CHAN GPIO (WOKWI ESP32 DEVKIT) ---
 #define PIN_I2C_SDA     21
@@ -44,6 +58,15 @@
 #define PIN_BUZZER      25
 #define PIN_MQ2_ADC     34    // ADC1 (Input-Only, an toan khi bat Wi-Fi)
 #define PIN_DS18B20     4     // 1-Wire (bat buoc co dien tro keo len 4.7k Ohm)
+#define PIN_SERVO       13    // PWM Servo SG90 (ID 3)
+#define PIN_KEYPAD_R1   32
+#define PIN_KEYPAD_R2   33
+#define PIN_KEYPAD_R3   26
+#define PIN_KEYPAD_R4   27
+#define PIN_KEYPAD_C1   19
+#define PIN_KEYPAD_C2   18
+#define PIN_KEYPAD_C3   17
+#define PIN_KEYPAD_C4   16
 
 // --- 3. THONG SO DATASHEET CAM BIEN MQ-2 (KHI LPG) ---
 #define MQ2_BOARD               "ESP-32"
@@ -83,6 +106,16 @@ void lcdShowMessage(const String& msg) {
   if (msg.length() > 16) {
     lcd.setCursor(0, 1);
     lcd.print(msg.substring(16, 32));
+  }
+}
+
+void lcdShowTwoLines(const String& line1, const String& line2) {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(line1.substring(0, 16));
+  if (line2.length() > 0) {
+    lcd.setCursor(0, 1);
+    lcd.print(line2.substring(0, 16));
   }
 }
 
@@ -143,6 +176,104 @@ float tempReadCelsius() {
   return ds18b20.getTempCByIndex(0);
 }
 
+// ==================== MODULE KEYPAD 4x4 & SERVO SG90 (ID 3) ====================
+static char _kpKeys[4][4] = {
+  {'1','2','3','A'}, {'4','5','6','B'},
+  {'7','8','9','C'}, {'*','0','#','D'}
+};
+static byte _kpRowPins[4] = { PIN_KEYPAD_R1, PIN_KEYPAD_R2, PIN_KEYPAD_R3, PIN_KEYPAD_R4 };
+static byte _kpColPins[4] = { PIN_KEYPAD_C1, PIN_KEYPAD_C2, PIN_KEYPAD_C3, PIN_KEYPAD_C4 };
+static Keypad _keypad(makeKeymap(_kpKeys), _kpRowPins, _kpColPins, 4, 4);
+
+static Servo _doorServo;
+static String _userPin = DOOR_PIN_SECRET, _masterPin = DOOR_MASTER_PIN;
+static String _inputPin = "", _webMsg = "San sang! (MQTT)";
+static bool _doorOpen = false, _emergency = false, _locked = false, _typing = false;
+static int _wrongCount = 0;
+static unsigned long _openMs = 0, _lockMs = 0, _lastKeyMs = 0, _fbUntilMs = 0;
+
+void doorOpen()  { if (!_doorOpen) { _doorServo.write(SERVO_UNLOCK_ANGLE); _doorOpen = true;  Serial.println("[DOOR] Mo cua (90 deg)"); } }
+void doorClose() { if (_doorOpen)  { _doorServo.write(SERVO_LOCK_ANGLE);   _doorOpen = false; Serial.println("[DOOR] Khoa cua (0 deg)"); } }
+bool doorIsControllingLcd() { return _emergency || _locked || _typing || (_fbUntilMs > 0); }
+void doorSetWebMessage(const String& msg) { _webMsg = msg; if (!doorIsControllingLcd()) lcdShowMessage(_webMsg); }
+
+void doorInit(const String& userPin = DOOR_PIN_SECRET, const String& masterPin = DOOR_MASTER_PIN) {
+  _userPin = userPin; _masterPin = masterPin;
+  ESP32PWM::allocateTimer(0);
+  _doorServo.setPeriodHertz(50);
+  _doorServo.write(SERVO_LOCK_ANGLE);
+  _doorServo.attach(PIN_SERVO, 500, 2400);
+}
+
+void doorSetEmergency(bool gasDanger, bool tempDanger, int gasPpm, float tempC) {
+  if (gasDanger || tempDanger) {
+    if (!_emergency) {
+      _emergency = true; _typing = false; _fbUntilMs = 0; _inputPin = "";
+      doorOpen();
+      String d = (gasDanger && tempDanger) ? "GAS & HIGH TEMP"
+               : (gasDanger ? "GAS LEAK:" + String(gasPpm) + "ppm" : "HIGH TEMP:" + String(tempC, 1) + "C");
+      lcdShowTwoLines("! EMERGENCY !", d);
+    }
+  } else if (_emergency) {
+    _emergency = false; doorClose();
+    if (!_locked) lcdShowMessage(_webMsg);
+  }
+}
+
+static bool _checkPin(unsigned long now) {
+  bool lockedNow = false;
+  if (_inputPin == _userPin || _inputPin == _masterPin) {
+    _wrongCount = 0;
+    lcdShowTwoLines((_inputPin == _masterPin) ? "MASTER PIN OK!" : "PIN Correct!", "Door Unlocked");
+    doorOpen(); _openMs = now; _fbUntilMs = now + KEYPAD_FEEDBACK_MS;
+  } else {
+    _wrongCount++;
+    String h = "Wrong PIN! (" + String(_wrongCount) + "/" + String(KEYPAD_MAX_WRONG_TRIES) + ")";
+    if (_wrongCount >= KEYPAD_MAX_WRONG_TRIES) {
+      _locked = true; _lockMs = now; _typing = false; _fbUntilMs = 0; lockedNow = true;
+      lcdShowTwoLines(h, "Locked for " + String(KEYPAD_LOCK_DURATION_MS / 1000) + "s!");
+    } else {
+      lcdShowTwoLines(h, "Try again"); _fbUntilMs = now + KEYPAD_FEEDBACK_MS;
+    }
+  }
+  _inputPin = "";
+  return lockedNow;
+}
+
+bool doorLoop() {
+  unsigned long now = millis();
+  if (_doorOpen && !_emergency && (now - _openMs >= DOOR_AUTO_CLOSE_MS)) doorClose();
+  if (_fbUntilMs > 0 && !_emergency && now >= _fbUntilMs) {
+    _fbUntilMs = 0;
+    if (!_locked) { lcdShowTwoLines(_typing ? "Enter PIN:" : _webMsg, ""); _lastKeyMs = now; }
+  }
+  if (_locked) {
+    if (now - _lockMs >= KEYPAD_LOCK_DURATION_MS) {
+      _locked = false; _wrongCount = 0; _inputPin = "";
+      if (!_emergency) { lcdShowTwoLines("Keypad Unlocked", ""); _typing = false; _fbUntilMs = now + KEYPAD_FEEDBACK_MS; }
+    } else if (_keypad.getKey() && !_emergency) {
+      lcdShowTwoLines("KEYPAD LOCKED!", "Wait: " + String((KEYPAD_LOCK_DURATION_MS - (now - _lockMs)) / 1000) + "s");
+    }
+    return false;
+  }
+  if (_typing && _fbUntilMs == 0 && !_emergency && (now - _lastKeyMs > KEYPAD_IDLE_TIMEOUT_MS)) {
+    _typing = false; _inputPin = ""; lcdShowMessage(_webMsg);
+  }
+  char key = _keypad.getKey();
+  if (!key || _emergency) return false;
+  _typing = true; _fbUntilMs = 0; _lastKeyMs = now;
+
+  if (key == '*') { _inputPin = ""; lcdShowTwoLines("Enter PIN (4d):", ""); return false; }
+  if (key == '#' || key == 'D') return (_inputPin.length() > 0) ? _checkPin(now) : false;
+  if (key >= '0' && key <= '9') {
+    if (_inputPin.length() < 4) _inputPin += key;
+    String mask = ""; for (unsigned int i = 0; i < _inputPin.length(); i++) mask += "*";
+    lcdShowTwoLines("Enter PIN:", mask);
+    if (_inputPin.length() == 4) return _checkPin(now);
+  }
+  return false;
+}
+
 // ==================== DIEU PHOI MQTT ====================
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
   String msg = "";
@@ -156,7 +287,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   Serial.println(msg);
 
   if (String(topic) == TOPIC_LCD) {
-    lcdShowMessage(msg);
+    doorSetWebMessage(msg);
   } else if (String(topic) == TOPIC_BUZZER) {
     buzzerHandleCommand(msg);
   }
@@ -187,6 +318,7 @@ void setup() {
   buzzerInit(PIN_BUZZER);
   gasInit();
   tempInit();
+  doorInit(DOOR_PIN_SECRET, DOOR_MASTER_PIN);
 
   Serial.print("Dang ket noi Wi-Fi: ");
   Serial.println(WIFI_SSID);
@@ -200,7 +332,7 @@ void setup() {
   client.setServer(MQTT_SERVER, MQTT_PORT);
   client.setCallback(mqttCallback);
 
-  lcdShowMessage("San sang! (MQTT)");
+  doorSetWebMessage("San sang! (MQTT)");
 }
 
 void loop() {
@@ -208,6 +340,10 @@ void loop() {
     reconnectMQTT();
   }
   client.loop();
+
+  if (doorLoop()) {
+    client.publish(TOPIC_SECURITY, "WARNING: Nhap sai PIN 3 lan!");
+  }
 
   unsigned long now = millis();
   if (now - lastSensorMillis >= SENSOR_INTERVAL_MS) {
@@ -238,8 +374,11 @@ void loop() {
       Serial.println("[DS18B20] Loi doc nhiet do (-127C)! Kiem tra day DQ va tro keo 4.7k.");
     }
 
-    // 3. Tu dong bat/tat coi Buzzer (ID 5): Gas > 400 ppm HOAC Nhiet do > 45.0 C
-    bool danger = (gasPpm > GAS_THRESHOLD_PPM) || (tempValid && tempC > TEMP_THRESHOLD_C);
+    // 3. Tu dong bat/tat coi Buzzer (ID 5) & mo cua khan cap (ID 3): Gas > 400 ppm HOAC Nhiet do > 45.0 C
+    bool gasDanger = (gasPpm > GAS_THRESHOLD_PPM);
+    bool tempDanger = (tempValid && tempC > TEMP_THRESHOLD_C);
+    bool danger = gasDanger || tempDanger;
+    doorSetEmergency(gasDanger, tempDanger, gasPpm, tempC);
     if (danger && !autoAlarmTriggered) {
       autoAlarmTriggered = true;
       buzzerSetState(true);

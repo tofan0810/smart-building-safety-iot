@@ -44,6 +44,20 @@
       "top": -43.2,
       "left": -57.6,
       "attrs": { "value": "4700" }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 240,
+      "left": -220,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-membrane-keypad",
+      "id": "kp1",
+      "top": 240,
+      "left": 180,
+      "attrs": {}
     }
   ],
   "connections": [
@@ -62,7 +76,18 @@
     [ "temp1:GND", "esp:GND.2", "black", [ "v28.8", "h38.4", "v192" ] ],
     [ "temp1:DQ", "esp:4", "cyan", [ "v38.4", "h240", "v163.2" ] ],
     [ "temp1:VCC", "r1:1", "red", [ "v19.2", "h28.8" ] ],
-    [ "temp1:DQ", "r1:2", "cyan", [ "v38.4", "h48" ] ]
+    [ "temp1:DQ", "r1:2", "cyan", [ "v38.4", "h48" ] ],
+    [ "servo1:PWM", "esp:13", "yellow", [ "h20" ] ],
+    [ "servo1:V+", "esp:5V", "red", [ "h20" ] ],
+    [ "servo1:GND", "esp:GND.1", "black", [ "h20" ] ],
+    [ "kp1:R1", "esp:32", "purple", [ "v-10" ] ],
+    [ "kp1:R2", "esp:33", "purple", [ "v-10" ] ],
+    [ "kp1:R3", "esp:26", "purple", [ "v-10" ] ],
+    [ "kp1:R4", "esp:27", "purple", [ "v-10" ] ],
+    [ "kp1:C1", "esp:19", "blue", [ "v-10" ] ],
+    [ "kp1:C2", "esp:18", "blue", [ "v-10" ] ],
+    [ "kp1:C3", "esp:17", "blue", [ "v-10" ] ],
+    [ "kp1:C4", "esp:16", "blue", [ "v-10" ] ]
   ],
   "dependencies": {}
 }
