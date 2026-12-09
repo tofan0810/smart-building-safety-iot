@@ -32,8 +32,16 @@
 #define TOPIC_SECURITY  "nhom1_24127252_24127260/esp32/security"
 
 // --- 4. Ngưỡng an toàn & Bảo mật cửa ---
-#define GAS_THRESHOLD_PPM   400
-#define TEMP_THRESHOLD_C    45.0
-#define DOOR_PIN_SECRET     "1234"
+#define GAS_THRESHOLD_PPM       400
+#define TEMP_THRESHOLD_C        45.0
+#define DOOR_PIN_SECRET         "1234"
+#define DOOR_MASTER_PIN         "9999"
+#define DOOR_AUTO_CLOSE_MS      5000
+#define KEYPAD_MAX_WRONG_TRIES  3
+#define KEYPAD_LOCK_DURATION_MS 30000
+#define KEYPAD_IDLE_TIMEOUT_MS  4000
+#define KEYPAD_FEEDBACK_MS      1200
+#define SERVO_LOCK_ANGLE        0
+#define SERVO_UNLOCK_ANGLE      90
 
 #endif // CONFIG_H
