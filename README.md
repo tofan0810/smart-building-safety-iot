@@ -11,7 +11,7 @@
 
 **Smart Building Safety System** là hệ thống IoT giám sát an toàn và kiểm soát ra vào tự động theo mô hình khép kín hai chiều giữa **Phần cứng nhúng (ESP32-CAM)** và **Web Server (Node-RED)** thông qua giao thức **MQTT**:
 
-- **Giám sát môi trường & phòng chống cháy nổ:** Đo nồng độ khí Gas/Khói (`MQ-2`) và nhiệt độ (`DS18B20`). Khi vượt ngưỡng nguy hiểm, hệ thống tự động hú còi (`Buzzer 5V`), mở chốt cửa thoát hiểm (`Servo SG90`), hiển thị cảnh báo lên `LCD 1602` và gửi thông báo khẩn cấp qua **Telegram / Pushsafer** & **Email**.
+- **Giám sát môi trường & phòng chống cháy nổ:** Đo nồng độ khí Gas/Khói (`MQ-2`) và nhiệt độ (`DHT11`). Khi vượt ngưỡng nguy hiểm, hệ thống tự động hú còi (`Buzzer 5V`), mở chốt cửa thoát hiểm (`Servo SG90`), hiển thị cảnh báo lên `LCD 1602` và gửi thông báo khẩn cấp qua **Telegram / Pushsafer** & **Email**.
 - **Kiểm soát an ninh ra vào:** Mở khóa cửa bằng mã PIN qua `Keypad`, tự động khóa chốt sau 5 giây, tích hợp cơ chế chống dò mã PIN (khóa bàn phím 60 giây khi nhập sai 3 lần) và phát hiện khuôn mặt qua Camera `OV2640` + `face-api.js`.
 - **Quản trị thông minh trên Web & Cloud:** Lưu trữ lịch sử chuỗi thời gian lên **ThingSpeak**, trực quan hóa biểu đồ, xác thực người dùng qua **Supabase**, và tích hợp **Chatbot AI (Google Gemini)** truy vấn trạng thái tòa nhà theo thời gian thực.
 
@@ -43,7 +43,7 @@
 | **1** | **Màn hình LCD 1602 (I2C)**        |    Output    | Căn bản (Web $\to$ ESP32 $\to$ Output)       | Nguyễn Khánh Toàn |
 | **2** | **Cảm biến khí Gas MQ-2**         |    Input    | Căn bản (Input $\to$ ESP32 $\to$ Web)        | Nguyễn Tiến Cường |
 | **3** | **Keypad 4x4 & Servo SG90**          | Input/Output | Nâng cao #1 (Input $\to$ ESP32 $\to$ Output)  | Nguyễn Tiến Cường |
-| **4** | **Cảm biến nhiệt độ DS18B20**   |    Input    | Nâng cao #2 (Input $\to$ ESP32 $\to$ Web)     | Nguyễn Khánh Toàn |
+| **4** | **Cảm biến nhiệt độ DHT11**   |    Input    | Nâng cao #2 (Input $\to$ ESP32 $\to$ Web)     | Nguyễn Khánh Toàn |
 | **5** | **Còi báo Buzzer 5V**              |    Output    | Nâng cao #3 (Web $\to$ ESP32 $\to$ Output)    | Nguyễn Khánh Toàn |
 | **6** | **ThingSpeak Cloud (Ghi dữ liệu)** |    Cloud    | Nâng cao #4 (Lưu dữ liệu theo thời gian)      | Nguyễn Tiến Cường |
 | **7** | **ThingSpeak REST API (Vẽ biểu đồ)** |    Cloud    | Nâng cao #5 (Khai thác Cloud vẽ Chart)          | Nguyễn Tiến Cường |
@@ -61,10 +61,8 @@
 | :----------------------- | :--------------------: | :--------------------------------- | :----------------------------------------------------------- |
 | `nhom1_24127252_24127260/esp32/lcd`      | Node-RED $\to$ ESP32 | `"XIN CHAO QUY KHACH"`           | Hiển thị thông điệp lên LCD 1602 (tối đa 32 ký tự) |
 | `nhom1_24127252_24127260/esp32/gas`      | ESP32 $\to$ Node-RED | `{"gas": 215}`                   | Gửi nồng độ khí Gas MQ-2 theo thời gian thực (ppm)    |
-| `nhom1_24127252_24127260/esp32/temp`     | ESP32 $\to$ Node-RED | `{"temperature": 28.5}`          | Gửi nhiệt độ môi trường từ DS18B20 (°C)             |
+| `nhom1_24127252_24127260/esp32/temp`     | ESP32 $\to$ Node-RED | `{"temperature": 28.5}`          | Gửi nhiệt độ môi trường từ DHT11 (°C)             |
 | `nhom1_24127252_24127260/esp32/buzzer`   | Node-RED $\to$ ESP32 | `"ON"` / `"OFF"`               | Bật/tắt còi báo động từ xa                            |
-| `nhom1_24127252_24127260/esp32/door_cmd` | Node-RED $\to$ ESP32 | `"UNLOCK"`                       | Mở cửa khẩn cấp / mở cửa từ xa                        |
-| `nhom1_24127252_24127260/esp32/security` | ESP32 $\to$ Node-RED | `"WARNING: Nhap sai PIN 3 lan!"` | Cảnh báo an ninh khi bị dò mã PIN                       |
 
 ---
 

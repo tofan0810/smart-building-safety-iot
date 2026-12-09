@@ -102,7 +102,7 @@
     {
         "id": "7d1fee8a147ff318",
         "type": "ui-group",
-        "name": "VÙNG C — ID 4: Thẻ Giám sát Nhiệt độ DS18B20",
+        "name": "VÙNG C — ID 4: Thẻ Giám sát Nhiệt độ DHT11",
         "page": "e50b14832e57ddce",
         "width": 6,
         "height": 1,

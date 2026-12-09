@@ -3,7 +3,7 @@
  * DO AN VAT LY CHO CONG NGHE THONG TIN (PHY00007) - NHOM 01
  * De tai: He thong Giam sat An toan Khu vuc Toa nha Thong minh
  * Vai tro file nay: "Nhac truong" (Main) ket noi Wi-Fi, MQTT va dieu phoi cac module
- * Tien do hien tai: Chang 3 - Buoc 3D (LCD + Buzzer + Gas MQ-2 + Nhiet do DS18B20 + Auto Alarm)
+ * Tien do hien tai: Chang 3 - Buoc 3D (LCD + Buzzer + Gas MQ-2 + Nhiet do DHT11 + Auto Alarm)
  * ============================================================================
  */
 
@@ -22,7 +22,7 @@
 #include "lcd_display.h"        // Module dieu khien man hinh LCD 1602 I2C (ID 1 - Toan)
 #include "buzzer_alarm.h"       // Module dieu khien coi bao dong Buzzer (ID 5 - Toan)
 #include "gas_sensor.h"         // Module doc cam bien khi Gas MQ-2 (ID 2 - Cuong)
-#include "temp_sensor.h"        // Module doc cam bien nhiet do DS18B20 (ID 4 - Toan)
+#include "temp_sensor.h"        // Module doc cam bien nhiet do DHT11 (ID 4 - Toan)
 #include "keypad_servo.h"       // Module khoa cua Keypad 4x4 & Servo SG90 (ID 3 - Cuong)
 
 // --- 2. KHOI TAO DOI TUONG MANG & BIEN THOI GIAN ---
@@ -107,7 +107,7 @@ void setup() {
   lcdInit(PIN_I2C_SDA, PIN_I2C_SCL);
   buzzerInit(PIN_BUZZER);
   gasInit(PIN_MQ2_ADC);
-  tempInit(PIN_DS18B20);
+  tempInit(PIN_DHT11);
   doorInit(DOOR_PIN_SECRET, DOOR_MASTER_PIN);
 
   // 2. Ket noi Wi-Fi

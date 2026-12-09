@@ -12,7 +12,7 @@ firmware/esp32_safety_system/
 ├── config.example.h          # Cấu hình mẫu: Wi-Fi, MQTT Broker, Topics, Ngưỡng an toàn
 ├── pins.h                    # Quy hoạch chân GPIO (tách riêng chế độ Wokwi và ESP32-CAM thật)
 ├── lcd_display.h             # (Toàn  - ID 1) lcdInit(), lcdShowMessage(msg) — LCD 1602 I2C
-├── temp_sensor.h             # (Toàn  - ID 4) tempInit(), readTemperature() — DS18B20 1-Wire
+├── temp_sensor.h             # (Toàn  - ID 4) tempInit(), tempReadCelsius() — DHT11
 ├── gas_sensor.h              # (Cường - ID 2) gasInit(), readGasPPM() — MQ-2 Analog ADC
 ├── buzzer_alarm.h            # (Toàn  - ID 5) buzzerInit(), buzzerSetState(state) — Buzzer 5V
 └── keypad_servo.h            # (Cường - ID 3) doorInit(), doorLoop() — Keypad + Servo + Khóa 30s
@@ -26,7 +26,7 @@ firmware/esp32_safety_system/
 | `config.example.h`        | Mẫu cấu hình Wi-Fi, MQTT, ngưỡng                 |       Nhóm 01       |           Đã có           |
 | `pins.h`                  | Quy hoạch chân GPIO (`USE_WOKWI` / `ESP32-CAM`) |       Nhóm 01       |           Đã có           |
 | `lcd_display.h`           | ID 1 — Màn hình LCD 1602 (I2C)                     | Nguyễn Khánh Toàn |      Đã hoàn thiện      |
-| `temp_sensor.h`           | ID 4 — Cảm biến nhiệt độ DS18B20                | Nguyễn Khánh Toàn |      Đã hoàn thiện      |
+| `temp_sensor.h`           | ID 4 — Cảm biến nhiệt độ DHT11                  | Nguyễn Khánh Toàn |      Đã hoàn thiện      |
 | `gas_sensor.h`            | ID 2 — Cảm biến khí Gas MQ-2                      | Nguyễn Tiến Cường |      Đã hoàn thiện      |
 | `buzzer_alarm.h`          | ID 5 — Còi báo động Buzzer 5V                    | Nguyễn Khánh Toàn |      Đã hoàn thiện      |
 | `keypad_servo.h`          | ID 3 — Keypad 4x4 & Servo SG90                       | Nguyễn Tiến Cường | Đang triển khai (`cuong`) |
@@ -44,5 +44,5 @@ firmware/esp32_safety_system/
 
 - `PubSubClient` *(by Nick O'Leary)* — Giao tiếp MQTT
 - `LiquidCrystal I2C` *(by Frank de Brabander)* — Màn hình LCD 1602 I2C
-- `OneWire` & `DallasTemperature` — Cảm biến nhiệt độ DS18B20 *(dùng từ Bước 3B)*
+- `DHT sensor library` *(by Adafruit)* — Cảm biến nhiệt độ DHT11 *(mạch thật)*
 - `Keypad` & `ESP32Servo` — Khóa cửa Keypad & Servo SG90 *(dùng cho ID 3)*

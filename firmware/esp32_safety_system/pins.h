@@ -15,8 +15,8 @@
 // --- 2. Cảm biến khí Gas MQ-2 (Analog - ADC1, an toàn khi bật Wi-Fi) ---
 #define PIN_MQ2_ADC     34    // Nối vào chân AOUT của MQ-2 (Input-Only)
 
-// --- 3. Cảm biến nhiệt độ DS18B20 (1-Wire + điện trở kéo 4.7k Ohm lên 3.3V) ---
-#define PIN_DS18B20     4     // Nối vào chân DQ (Data) của DS18B20
+// --- 3. Cảm biến nhiệt độ DHT11 (Digital Single-Wire) ---
+#define PIN_DHT11       4     // Nối vào chân DATA (OUT) của DHT11
 
 // --- 4. Còi báo động Buzzer 5V ---
 #define PIN_BUZZER      25    // Nối vào chân dương (+) của Buzzer
