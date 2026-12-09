@@ -2,33 +2,31 @@
 #define TEMP_SENSOR_H
 
 #include <Arduino.h>
-#include <OneWire.h>
-#include <DallasTemperature.h>
+#include <DHT.h>
+#include "pins.h"
 
 // ============================================================================
-// MODULE: TEMPERATURE SENSOR DS18B20 (ID 4 - Phu trach: Nguyen Khanh Toan)
-// Ban chat vat ly: Su phu thuoc nhiet do cua dien ap tiep giap p-n.
-// Giao tiep so chuan 1-Wire (Open-Drain) tren 1 day duy nhat DQ (GPIO 4),
-// bat buoc co dien tro keo len 4.7 kOhm noi tu DQ len 3.3V.
+// MODULE: TEMPERATURE SENSOR DHT11 (ID 4)
+// Doc nhiet do moi truong qua chan GPIO 4 (PIN_DS18B20)
 // ============================================================================
 
-static OneWire* _oneWire = nullptr;
-static DallasTemperature* _ds18b20 = nullptr;
+#ifndef DEVICE_DISCONNECTED_C
+  #define DEVICE_DISCONNECTED_C -127.0
+#endif
 
-// Khoi tao bus 1-Wire va cam bien DS18B20
+static DHT _dht(PIN_DS18B20, DHT11);
+
+// Khoi tao cam bien nhiet do DHT11
 void tempInit(int dataPin) {
-  _oneWire = new OneWire(dataPin);
-  _ds18b20 = new DallasTemperature(_oneWire);
-  _ds18b20->begin();
-  _ds18b20->setResolution(12);  // Do phan giai 12-bit (±0.5°C theo Proposal)
-  Serial.println("[DS18B20] Khoi tao cam bien nhiet do 1-Wire thanh cong!");
+  (void)dataPin;
+  _dht.begin();
+  Serial.println("[DHT11] Khoi tao cam bien nhiet do DHT11 thanh cong!");
 }
 
-// Doc nhiet do moi truong (don vi: do C). Tra ve DEVICE_DISCONNECTED_C (-127.0) neu loi day.
+// Doc nhiet do moi truong (don vi: do C). Tra ve -127.0 neu loi doc.
 float tempReadCelsius() {
-  if (!_ds18b20) return DEVICE_DISCONNECTED_C;
-  _ds18b20->requestTemperatures();
-  return _ds18b20->getTempCByIndex(0);
+  float t = _dht.readTemperature();
+  return isnan(t) ? DEVICE_DISCONNECTED_C : t;
 }
 
 #endif // TEMP_SENSOR_H
