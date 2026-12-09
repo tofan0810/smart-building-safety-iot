@@ -934,5 +934,111 @@
         "wires": [
             []
         ]
+    },
+    {
+        "id": "id6_inject_60s",
+        "type": "inject",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Chu ky 60s ThingSpeak",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 210,
+        "y": 720,
+        "wires": [
+            [
+                "id6_build_post"
+            ]
+        ]
+    },
+    {
+        "id": "id6_build_post",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Dong goi ThingSpeak POST",
+        "func": "// Doc cau hinh tu bien moi truong (.env)\nconst apiKey = env.get(\"THINGSPEAK_WRITE_API_KEY\");\nconst url = env.get(\"THINGSPEAK_WRITE_URL\") || \"https://api.thingspeak.com/update.json\";\n\nif (!apiKey || apiKey.startsWith(\"DAN_\")) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Thieu THINGSPEAK_WRITE_API_KEY\" });\n    node.error(\"Thieu THINGSPEAK_WRITE_API_KEY trong file .env! Hay khoi dong bang .\\\\node-red\\\\start.ps1\");\n    return null;\n}\n\n// Doc gia tri cam bien moi nhat tu bo nho flow chung (do cac node MQTT cua Toan cap nhat)\nconst rawGas = flow.get(\"latestGas\");\nconst rawTemp = flow.get(\"latestTemp\");\n\nconst hasGas = (rawGas !== undefined && rawGas !== null && !isNaN(Number(rawGas)));\nconst hasTemp = (rawTemp !== undefined && rawTemp !== null && !isNaN(Number(rawTemp)));\n\n// Bo qua neu chua co du lieu nao tu ESP32\nif (!hasGas && !hasTemp) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Cho du lieu cam bien...\" });\n    return null;\n}\n\n// Dong goi body JSON gui len ThingSpeak (Field 1: Gas ppm, Field 2: Nhiet do C)\nconst body = { api_key: apiKey };\nif (hasGas) body.field1 = Number(rawGas);\nif (hasTemp) body.field2 = Number(Number(rawTemp).toFixed(1));\n\nmsg.url = url;\nmsg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload = body;\n\nnode.status({ fill: \"blue\", shape: \"dot\", text: \"Dang gui ThingSpeak...\" });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 720,
+        "wires": [
+            [
+                "id6_http_post"
+            ]
+        ]
+    },
+    {
+        "id": "id6_http_post",
+        "type": "http request",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: POST ThingSpeak",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 760,
+        "y": 720,
+        "wires": [
+            [
+                "id6_check_res"
+            ]
+        ]
+    },
+    {
+        "id": "id6_check_res",
+        "type": "function",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Kiem tra ket qua ThingSpeak",
+        "func": "const nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });\nconst res = msg.payload;\n\nif (msg.statusCode === 200 && res && typeof res === \"object\" && Number(res.entry_id) > 0) {\n    node.status({ fill: \"green\", shape: \"dot\", text: `OK #${res.entry_id} (${nowStr})` });\n    msg.payload = {\n        status: \"OK\",\n        entry_id: res.entry_id,\n        created_at: res.created_at,\n        gas: res.field1,\n        temp: res.field2\n    };\n} else if (res === 0 || res === \"0\") {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: `Gioi han 15s (${nowStr})` });\n    msg.payload = { status: \"RATE_LIMITED\", detail: \"ThingSpeak free tier yeu cau cach nhau >= 15 giay\" };\n} else {\n    node.status({ fill: \"red\", shape: \"ring\", text: `Loi HTTP ${msg.statusCode} (${nowStr})` });\n    msg.payload = { status: \"ERROR\", statusCode: msg.statusCode, response: res };\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1030,
+        "y": 720,
+        "wires": [
+            [
+                "id6_debug_log"
+            ]
+        ]
+    },
+    {
+        "id": "id6_debug_log",
+        "type": "debug",
+        "z": "e9a320c9f7a9795b",
+        "name": "ID6: Log ThingSpeak",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1290,
+        "y": 720,
+        "wires": []
     }
 ]

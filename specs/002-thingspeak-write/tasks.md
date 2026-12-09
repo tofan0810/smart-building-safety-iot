@@ -21,7 +21,7 @@ description: "Actionable, dependency-ordered task list for ID 6 (ThingSpeak Clou
 
 **Purpose**: Define all ThingSpeak and Device ID config keys in `.env.example` so no credentials or endpoints are hardcoded.
 
-- [ ] T001 [P] Append `THINGSPEAK_CHANNEL_ID`, `THINGSPEAK_WRITE_API_KEY`, `THINGSPEAK_READ_API_KEY`, `THINGSPEAK_WRITE_URL`, and `DEVICE_ID` placeholders to `.env.example`
+- [X] T001 [P] Append `THINGSPEAK_CHANNEL_ID`, `THINGSPEAK_WRITE_API_KEY`, `THINGSPEAK_READ_API_KEY`, `THINGSPEAK_WRITE_URL`, and `DEVICE_ID` placeholders to `.env.example`
 - [X] T002 Create ThingSpeak Channel (`Field 1: Gas (ppm)`, `Field 2: Temperature (C)`, `Field 3: Device ID`) and copy Channel ID + Write/Read API Keys into local gitignored `.env`
 
 ---
@@ -32,9 +32,9 @@ description: "Actionable, dependency-ordered task list for ID 6 (ThingSpeak Clou
 
 **Independent Test**: Trigger Gas and Temp values (via Wokwi or Toàn's test inject nodes), wait 60s (or click ID6 inject), and confirm a new row with `field1`, `field2`, `field3`, and `created_at` appears on ThingSpeak.
 
-- [ ] T003 [US1] Append `inject` node (`ID6: Chu ky 60s ThingSpeak`, 60s repeat + manual click) at `y = 720` on tab `e9a320c9f7a9795b` in `node-red/flows.json`
-- [ ] T004 [US1] Append `function` node (`ID6: Dong goi ThingSpeak POST`) reading `flow.get("latestGas")`, `flow.get("latestTemp")`, `flow.get("latestDeviceId") || env.get("DEVICE_ID")`, and `env.get("THINGSPEAK_WRITE_API_KEY")` to build the JSON body (`field1`, `field2`, `field3`) in `node-red/flows.json`
-- [ ] T005 [US1] Append `http request` node (`ID6: POST ThingSpeak`, `POST`, `ret: "obj"`) wired from `ID6: Dong goi ThingSpeak POST` in `node-red/flows.json`
+- [X] T003 [US1] Append `inject` node (`ID6: Chu ky 60s ThingSpeak`, 60s repeat + manual click) at `y = 720` on tab `e9a320c9f7a9795b` in `node-red/flows.json`
+- [X] T004 [US1] Append `function` node (`ID6: Dong goi ThingSpeak POST`) reading `flow.get("latestGas")`, `flow.get("latestTemp")`, `flow.get("latestDeviceId") || env.get("DEVICE_ID")`, and `env.get("THINGSPEAK_WRITE_API_KEY")` to build the JSON body (`field1`, `field2`, `field3`) in `node-red/flows.json`
+- [X] T005 [US1] Append `http request` node (`ID6: POST ThingSpeak`, `POST`, `ret: "obj"`) wired from `ID6: Dong goi ThingSpeak POST` in `node-red/flows.json`
 
 **Checkpoint**: MVP works — Node-RED uploads Gas, Temperature, and Device ID to ThingSpeak every 60 seconds.
 
@@ -46,7 +46,7 @@ description: "Actionable, dependency-ordered task list for ID 6 (ThingSpeak Clou
 
 **Independent Test**: Click ID6 inject with missing API key (logs clear error, no HTTP call), with no sensor data yet (yellow `"Waiting for sensor data"` status), and with Gas-only data (uploads `field1` + `field3` cleanly).
 
-- [ ] T006 [US2] Add API key validation (reject empty or placeholder `DAN_WRITE_API_KEY...` with `node.error` + red status) and partial-field guard (skip only when both `latestGas` and `latestTemp` are missing/NaN) inside `ID6: Dong goi ThingSpeak POST` in `node-red/flows.json`
+- [X] T006 [US2] Add API key validation (reject empty or placeholder `DAN_WRITE_API_KEY...` with `node.error` + red status) and partial-field guard (skip only when both `latestGas` and `latestTemp` are missing/NaN) inside `ID6: Dong goi ThingSpeak POST` in `node-red/flows.json`
 
 **Checkpoint**: Safe against misconfiguration, startup races, and partial sensor arrivals.
 
@@ -58,8 +58,8 @@ description: "Actionable, dependency-ordered task list for ID 6 (ThingSpeak Clou
 
 **Independent Test**: Click ID6 inject twice within 5 seconds → first shows green `OK entry_id #<id>`, second shows yellow `Rate limited (<15s)` without crashing Node-RED.
 
-- [ ] T007 [US3] Append `function` node (`ID6: Kiem tra ket qua ThingSpeak`) to parse HTTP `200` + `entry_id`, detect rate-limit `0`, set color-coded `node.status(...)`, and output a summary object in `node-red/flows.json`
-- [ ] T008 [US3] Append `debug` node (`ID6: Log ThingSpeak`) wired from `ID6: Kiem tra ket qua ThingSpeak` in `node-red/flows.json`
+- [X] T007 [US3] Append `function` node (`ID6: Kiem tra ket qua ThingSpeak`) to parse HTTP `200` + `entry_id`, detect rate-limit `0`, set color-coded `node.status(...)`, and output a summary object in `node-red/flows.json`
+- [X] T008 [US3] Append `debug` node (`ID6: Log ThingSpeak`) wired from `ID6: Kiem tra ket qua ThingSpeak` in `node-red/flows.json`
 
 **Checkpoint**: Full upload observability and rate-limit handling verified.
 
@@ -69,7 +69,7 @@ description: "Actionable, dependency-ordered task list for ID 6 (ThingSpeak Clou
 
 **Purpose**: Ensure valid JSON, zero regressions to Toàn's existing flows, and end-to-end verification on ThingSpeak.
 
-- [ ] T009 Validate `node-red/flows.json` with `python3 -m json.tool` and inspect `git diff` to confirm zero modifications to Toàn's existing nodes or wires
+- [X] T009 Validate `node-red/flows.json` with `python3 -m json.tool` and inspect `git diff` to confirm zero modifications to Toàn's existing nodes or wires
 - [ ] T010 Run verification cases TC-1 through TC-5 from `specs/002-thingspeak-write/plan.md` in Node-RED and confirm entries appear on ThingSpeak Channel
 
 ---
