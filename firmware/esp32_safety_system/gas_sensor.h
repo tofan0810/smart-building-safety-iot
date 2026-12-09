@@ -18,8 +18,15 @@
 #define MQ2_ADC_BIT_RES         12      // Do phan giai ADC 12-bit (0..4095)
 #define MQ2_TYPE                "MQ-2"
 #define MQ2_RATIO_CLEAN_AIR     9.83    // Ti so Rs/R0 trong khong khi sach (Datasheet MQ-2)
-#define MQ2_RL_KOHM             10.0    // Dien tro tai RL = 10 kOhm tren module MQ-2
-#define MQ2_R0_DEFAULT          3.94    // Gia tri R0 da hieu chuan trong khong khi sach (kOhm)
+#ifndef MQ2_RL_KOHM
+  #define MQ2_RL_KOHM           10.0    // Dien tro tai RL = 10 kOhm tren module MQ-2 (mac dinh neu config.h chua khai bao)
+#endif
+#ifndef MQ2_R0_DEFAULT
+  #define MQ2_R0_DEFAULT        3.94    // Gia tri R0 da hieu chuan trong khong khi sach (kOhm)
+#endif
+#ifndef MQ2_MAX_PPM
+  #define MQ2_MAX_PPM           1000    // Gioi han tran thang do Gas (ppm)
+#endif
 
 static MQUnifiedsensor* _mq2 = nullptr;
 
@@ -66,8 +73,8 @@ int gasReadPpm() {
   if (isnan(ppm) || isinf(ppm) || ppm < 0) {
     ppm = 0;
   }
-  // Gioi han 0..1000 ppm de khop thang do dong ho kim tren Web Dashboard
-  return constrain((int)round(ppm), 0, 1000);
+  // Gioi han 0..MQ2_MAX_PPM de khop thang do dong ho kim tren Web Dashboard
+  return constrain((int)round(ppm), 0, MQ2_MAX_PPM);
 }
 
 #endif // GAS_SENSOR_H

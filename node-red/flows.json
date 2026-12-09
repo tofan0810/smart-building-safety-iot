@@ -236,7 +236,7 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Cooldown 60s",
-        "func": "const GAS_THRESHOLD = 400;\nconst TEMP_THRESHOLD = 45.0;\nconst COOLDOWN_MS = 60000;\n\nconst token = env.get(\"TELEGRAM_BOT_TOKEN\");\nconst chatId = env.get(\"TELEGRAM_CHAT_ID\");\n\nif (!token || !chatId) {\n    node.error(\"Thieu TELEGRAM_BOT_TOKEN hoac TELEGRAM_CHAT_ID! Hay chay Node-RED bang .\\\\node-red\\\\start.ps1\");\n    return null;\n}\n\nlet isTemp = (msg.topic === \"temp\");\nlet val = parseFloat(msg.payload);\nif (isNaN(val)) return null;\n\n// 1. Cap nhat gia tri moi nhat vao bo nho chung cua Flow\nif (isTemp) flow.set(\"latestTemp\", val);\nelse flow.set(\"latestGas\", val);\n\n// 2. Doc dong thoi CA HAI thong so Gas va Nhiet do hien tai\nlet gas = flow.get(\"latestGas\");\nlet temp = flow.get(\"latestTemp\");\n\nlet gasDanger = (gas !== undefined && gas > GAS_THRESHOLD);\nlet tempDanger = (temp !== undefined && temp > TEMP_THRESHOLD);\n\nif (!gasDanger && !tempDanger) return null;\n\n// 3. Xac dinh 3 muc canh bao: KEP (BOTH) / GAS / TEMP\nlet levelKey = (gasDanger && tempDanger) ? \"BOTH\" : (gasDanger ? \"GAS\" : \"TEMP\");\nlet now = Date.now();\nlet lastAlert = context.get(\"lastAlert\") || 0;\nlet lastLevel = context.get(\"lastLevel\") || \"\";\n\n// Cho phep gui neu da qua 60s HOAC su co vua leo thang len muc KEP (BOTH)\nlet escalatedToBoth = (levelKey === \"BOTH\" && lastLevel !== \"BOTH\");\nif ((now - lastAlert >= COOLDOWN_MS) || escalatedToBoth) {\n    context.set(\"lastAlert\", now);\n    context.set(\"lastLevel\", levelKey);\n\n    let text = \"\";\n    let alertLevel = \"\";\n\n    if (levelKey === \"BOTH\") {\n        alertLevel = \"🚨 KHẨN CẤP KÉP (GAS + QUÁ NHIỆT)\";\n        text = `🚨 CẢNH BÁO KHẨN CẤP KÉP (GAS & QUÁ NHIỆT)!\\n- Khí Gas: ${gas} ppm (Vượt ${GAS_THRESHOLD} ppm)\\n- Nhiệt độ: ${Number(temp).toFixed(1)} °C (Vượt ${TEMP_THRESHOLD} °C)\\nVui lòng kiểm tra và sơ tán ngay!`;\n    } else if (levelKey === \"GAS\") {\n        alertLevel = \"🔴 NGUY HIỂM GAS (> 400 ppm)\";\n        text = `⚠️ CẢNH BÁO KHÍ GAS!\\nNồng độ đo được: ${gas} ppm (Vượt ngưỡng ${GAS_THRESHOLD} ppm)`;\n    } else {\n        alertLevel = \"🔥 QUÁ NHIỆT (> 45°C)\";\n        text = `🔥 CẢNH BÁO QUÁ NHIỆT!\\nNhiệt độ đo được: ${Number(temp).toFixed(1)} °C (Vượt ngưỡng ${TEMP_THRESHOLD} °C)`;\n    }\n\n    msg.url = `https://api.telegram.org/bot${token}/sendMessage`;\n    msg.headers = { \"Content-Type\": \"application/json\" };\n    msg.payload = { chat_id: chatId, text: text };\n    msg.alertLevel = alertLevel;\n    msg.alertText = text;\n    return msg;\n}\n\nreturn null;",
+        "func": "const GAS_THRESHOLD = Number(flow.get(\"gasThreshold\") ?? 400);\nconst TEMP_THRESHOLD = Number(flow.get(\"tempThreshold\") ?? 45.0);\nconst COOLDOWN_MS = Number(flow.get(\"telegramCooldownMs\") ?? 60000);\n\nconst token = env.get(\"TELEGRAM_BOT_TOKEN\");\nconst chatId = env.get(\"TELEGRAM_CHAT_ID\");\n\nif (!token || !chatId) {\n    node.error(\"Thieu TELEGRAM_BOT_TOKEN hoac TELEGRAM_CHAT_ID! Hay chay Node-RED bang .\\\\node-red\\\\start.ps1\");\n    return null;\n}\n\nlet isTemp = (msg.topic === \"temp\");\nlet val = parseFloat(msg.payload);\nif (isNaN(val)) return null;\n\n// 1. Cap nhat gia tri moi nhat vao bo nho chung cua Flow\nif (isTemp) flow.set(\"latestTemp\", val);\nelse flow.set(\"latestGas\", val);\n\n// 2. Doc dong thoi CA HAI thong so Gas va Nhiet do hien tai\nlet gas = flow.get(\"latestGas\");\nlet temp = flow.get(\"latestTemp\");\n\nlet gasDanger = (gas !== undefined && gas > GAS_THRESHOLD);\nlet tempDanger = (temp !== undefined && temp > TEMP_THRESHOLD);\n\nif (!gasDanger && !tempDanger) return null;\n\n// 3. Xac dinh 3 muc canh bao: KEP (BOTH) / GAS / TEMP\nlet levelKey = (gasDanger && tempDanger) ? \"BOTH\" : (gasDanger ? \"GAS\" : \"TEMP\");\nlet now = Date.now();\nlet lastAlert = context.get(\"lastAlert\") || 0;\nlet lastLevel = context.get(\"lastLevel\") || \"\";\n\n// Cho phep gui neu da qua COOLDOWN_MS HOAC su co vua leo thang len muc KEP (BOTH)\nlet escalatedToBoth = (levelKey === \"BOTH\" && lastLevel !== \"BOTH\");\nif ((now - lastAlert >= COOLDOWN_MS) || escalatedToBoth) {\n    context.set(\"lastAlert\", now);\n    context.set(\"lastLevel\", levelKey);\n\n    let text = \"\";\n    let alertLevel = \"\";\n    let tempThStr = TEMP_THRESHOLD.toFixed(1);\n\n    if (levelKey === \"BOTH\") {\n        alertLevel = \"🚨 KHẨN CẤP KÉP (GAS + QUÁ NHIỆT)\";\n        text = `🚨 CẢNH BÁO KHẨN CẤP KÉP (GAS & QUÁ NHIỆT)!\\n- Khí Gas: ${gas} ppm (Vượt ${GAS_THRESHOLD} ppm)\\n- Nhiệt độ: ${Number(temp).toFixed(1)} °C (Vượt ${tempThStr} °C)\\nVui lòng kiểm tra và sơ tán ngay!`;\n    } else if (levelKey === \"GAS\") {\n        alertLevel = `🔴 NGUY HIỂM GAS (> ${GAS_THRESHOLD} ppm)`;\n        text = `⚠️ CẢNH BÁO KHÍ GAS!\\nNồng độ đo được: ${gas} ppm (Vượt ngưỡng ${GAS_THRESHOLD} ppm)`;\n    } else {\n        alertLevel = `🔥 QUÁ NHIỆT (> ${tempThStr}°C)`;\n        text = `🔥 CẢNH BÁO QUÁ NHIỆT!\\nNhiệt độ đo được: ${Number(temp).toFixed(1)} °C (Vượt ngưỡng ${tempThStr} °C)`;\n    }\n\n    msg.url = `https://api.telegram.org/bot${token}/sendMessage`;\n    msg.headers = { \"Content-Type\": \"application/json\" };\n    msg.payload = { chat_id: chatId, text: text };\n    msg.alertLevel = alertLevel;\n    msg.alertText = text;\n    return msg;\n}\n\nreturn null;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -597,7 +597,7 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Boc khi Gas",
-        "func": "let gas = Number(msg.payload.gas);\nflow.set(\"latestGas\", gas);\nlet status = (gas > 400) ? \"🔴 TRẠNG THÁI: VƯỢT NGƯỠNG! (> 400 ppm)\"\n           : (gas >= 200) ? \"🟡 TRẠNG THÁI: CẢNH BÁO (200 – 400 ppm)\"\n           : \"🟢 TRẠNG THÁI: AN TOÀN (< 200 ppm)\";\n\nreturn [{ topic: \"gas\", payload: gas }, { payload: status }];",
+        "func": "let gas = Number(msg.payload.gas);\nlet gasThreshold = Number(msg.payload.threshold ?? flow.get(\"gasThreshold\") ?? 400);\nif (isNaN(gasThreshold) || gasThreshold <= 0) gasThreshold = 400;\nlet warnThreshold = Math.round(gasThreshold * 0.5);\n\nif (msg.payload.max_ppm !== undefined) {\n    let maxPpm = Number(msg.payload.max_ppm);\n    if (!isNaN(maxPpm) && maxPpm > 0) flow.set(\"gasMaxPpm\", maxPpm);\n}\nif (msg.payload.cooldown_ms !== undefined) {\n    let cd = Number(msg.payload.cooldown_ms);\n    if (!isNaN(cd) && cd >= 0) flow.set(\"telegramCooldownMs\", cd);\n}\n\nflow.set(\"latestGas\", gas);\nflow.set(\"gasThreshold\", gasThreshold);\n\nlet status = (gas > gasThreshold) ? `🔴 TRẠNG THÁI: VƯỢT NGƯỠNG! (> ${gasThreshold} ppm)`\n           : (gas >= warnThreshold) ? `🟡 TRẠNG THÁI: CẢNH BÁO (${warnThreshold} – ${gasThreshold} ppm)`\n           : `🟢 TRẠNG THÁI: AN TOÀN (< ${warnThreshold} ppm)`;\n\nreturn [{ topic: \"gas\", payload: gas }, { payload: status }];",
         "outputs": 2,
         "timeout": 0,
         "noerr": 0,
@@ -720,8 +720,8 @@
         "type": "function",
         "z": "e9a320c9f7a9795b",
         "name": "Xu ly Nhiet do",
-        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nflow.set(\"latestTemp\", temp);\nlet status = (temp > 45.0) ? \"🔴 CẢNH BÁO (> 45°C)\" : \"🟢 BÌNH THƯỜNG (≤ 45°C)\";\nlet nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });\n\nreturn [\n    { topic: \"temp\", payload: `${temp.toFixed(1)} °C` },\n    { payload: status },\n    { payload: nowStr }\n];",
-        "outputs": 3,
+        "func": "let temp = Number(msg.payload.temperature ?? msg.payload.temp);\nlet tempThreshold = Number(msg.payload.threshold ?? flow.get(\"tempThreshold\") ?? 45.0);\nif (isNaN(tempThreshold)) tempThreshold = 45.0;\n\nif (msg.payload.cooldown_ms !== undefined) {\n    let cd = Number(msg.payload.cooldown_ms);\n    if (!isNaN(cd) && cd >= 0) flow.set(\"telegramCooldownMs\", cd);\n}\n\nflow.set(\"latestTemp\", temp);\nflow.set(\"tempThreshold\", tempThreshold);\n\nlet thStr = tempThreshold.toFixed(1);\nlet status = (temp > tempThreshold) ? `🔴 CẢNH BÁO (> ${thStr}°C)` : `🟢 BÌNH THƯỜNG (≤ ${thStr}°C)`;\nlet nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });\n\nreturn [\n    { topic: \"temp\", payload: `${temp.toFixed(1)} °C` },\n    { payload: status },\n    { payload: nowStr },\n    { payload: `> ${thStr} °C` }\n];",
+        "outputs": 4,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
@@ -739,6 +739,9 @@
             ],
             [
                 "d1e2f3a4b5c60013"
+            ],
+            [
+                "d1e2f3a4b5c60014"
             ]
         ]
     },
@@ -800,7 +803,7 @@
         "height": 1,
         "name": "Nguong canh bao nhiet",
         "label": "Ngưỡng cảnh báo",
-        "format": "> 45.0 °C",
+        "format": "{{msg.payload}}",
         "layout": "row-spread",
         "style": true,
         "font": "",

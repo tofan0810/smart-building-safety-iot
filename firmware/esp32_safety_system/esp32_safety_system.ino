@@ -29,8 +29,14 @@
 WiFiClient espClient;           // Kenh ket noi mang TCP/IP qua Wi-Fi
 PubSubClient client(espClient); // Client MQTT hoat dong tren kenh TCP espClient
 
+#ifndef SENSOR_INTERVAL_MS
+  #define SENSOR_INTERVAL_MS   2000   // Chu ky doc & gui du lieu cam bien (ms)
+#endif
+#ifndef TELEGRAM_COOLDOWN_MS
+  #define TELEGRAM_COOLDOWN_MS 60000  // Thoi gian chong spam Telegram gui sang Node-RED (ms)
+#endif
+
 unsigned long lastSensorMillis = 0;
-const unsigned long SENSOR_INTERVAL_MS = 2000; // Doc & gui du lieu moi 2 giay
 bool autoAlarmTriggered = false;               // Theo doi trang thai coi tu dong (ID 5)
 
 /*
@@ -149,7 +155,10 @@ void loop() {
 
     // 1. Doc & gui khi Gas MQ-2 (ID 2)
     int gasPpm = gasReadPpm();
-    String gasPayload = "{\"gas\": " + String(gasPpm) + "}";
+    String gasPayload = "{\"gas\": " + String(gasPpm)
+                      + ", \"threshold\": " + String(GAS_THRESHOLD_PPM)
+                      + ", \"max_ppm\": " + String(MQ2_MAX_PPM)
+                      + ", \"cooldown_ms\": " + String(TELEGRAM_COOLDOWN_MS) + "}";
     client.publish(TOPIC_GAS, gasPayload.c_str());
 
     Serial.print("Gui len Web [");
@@ -157,11 +166,13 @@ void loop() {
     Serial.print("]: ");
     Serial.println(gasPayload);
 
-    // 2. Doc & gui nhiet do DS18B20 (ID 4)
+    // 2. Doc & gui nhiet do DHT11 (ID 4)
     float tempC = tempReadCelsius();
     bool tempValid = (tempC != DEVICE_DISCONNECTED_C && tempC > -55.0);
     if (tempValid) {
-      String tempPayload = "{\"temperature\": " + String(tempC, 1) + "}";
+      String tempPayload = "{\"temperature\": " + String(tempC, 1)
+                         + ", \"threshold\": " + String(TEMP_THRESHOLD_C, 1)
+                         + ", \"cooldown_ms\": " + String(TELEGRAM_COOLDOWN_MS) + "}";
       client.publish(TOPIC_TEMP, tempPayload.c_str());
 
       Serial.print("Gui len Web [");

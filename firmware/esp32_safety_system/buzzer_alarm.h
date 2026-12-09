@@ -3,6 +3,10 @@
 
 #include <Arduino.h>
 
+#ifndef BUZZER_FREQ_HZ
+  #define BUZZER_FREQ_HZ 2000   // Tan so xung vuong mac dinh neu config.h chua khai bao
+#endif
+
 // ============================================================================
 // MODULE: BUZZER ALARM (ID 5 - Dieu khien coi bao dong tu xa & tu dong)
 // Ban chat vat ly: Passive Buzzer dung hieu ung ap dien (Piezoelectric).
@@ -27,8 +31,10 @@ void buzzerSetState(bool turnOn) {
 
   _buzzerActive = turnOn;
   if (turnOn) {
-    tone(_buzzerPin, 2000);   // Phat xung vuong 2000 Hz -> coi hu
-    Serial.println("[BUZZER] DA BAT COI BAO DONG (2000 Hz)");
+    tone(_buzzerPin, BUZZER_FREQ_HZ);   // Phat xung vuong tan so BUZZER_FREQ_HZ -> coi hu
+    Serial.print("[BUZZER] DA BAT COI BAO DONG (");
+    Serial.print(BUZZER_FREQ_HZ);
+    Serial.println(" Hz)");
   } else {
     noTone(_buzzerPin);       // Ngat xung -> mang thach anh dung yen -> tat coi
     Serial.println("[BUZZER] DA TAT COI BAO DONG");

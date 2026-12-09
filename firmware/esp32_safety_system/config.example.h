@@ -44,4 +44,17 @@
 #define SERVO_LOCK_ANGLE        0
 #define SERVO_UNLOCK_ANGLE      90
 
+// --- 5. Cấu hình Cảm biến, Còi báo & Chu kỳ (Đồng bộ ESP32 & Node-RED) ---
+// Cảm biến khí Gas MQ-2 (ID 2):
+#define MQ2_RL_KOHM             10.0    // Điện trở tải RL trên mạch MQ-2 (kOhm), dùng tính Rs từ cầu phân áp
+#define MQ2_R0_DEFAULT          3.94    // Điện trở chuẩn R0 của MQ-2 trong không khí sạch (kOhm) — hiệu chuẩn khi chạy mạch thật
+#define MQ2_MAX_PPM             1000    // Giới hạn trần thang đo Gas (ppm), khớp vạch Max 1000 của đồng hồ Gauge trên Web (vạch màu tĩnh: 0 / 200 / 400 / 1000)
+
+// Còi báo động Passive Buzzer (ID 5):
+#define BUZZER_FREQ_HZ          2000    // Tần số xung vuông phát âm thanh (Hz) — Passive Buzzer cần xung 2000 Hz để màng thạch anh rung
+
+// Chu kỳ lấy mẫu & chống spam Telegram (ID 8):
+#define SENSOR_INTERVAL_MS      2000    // Chu kỳ đọc cảm biến & gửi gói tin MQTT (ms) — mặc định 2000 ms (2 giây)
+#define TELEGRAM_COOLDOWN_MS    60000   // Thời gian giãn cách tối thiểu giữa 2 tin nhắn Telegram (ms) — gửi kèm MQTT để Node-RED đồng bộ chống spam (60 giây)
+
 #endif // CONFIG_H

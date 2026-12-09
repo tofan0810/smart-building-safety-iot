@@ -351,7 +351,7 @@ void loop() {
 
     // 1. Doc & gui khi Gas MQ-2 (ID 2)
     int gasPpm = gasReadPpm();
-    String gasPayload = "{\"gas\": " + String(gasPpm) + "}";
+    String gasPayload = "{\"gas\": " + String(gasPpm) + ", \"threshold\": " + String(GAS_THRESHOLD_PPM) + "}";
     client.publish(TOPIC_GAS, gasPayload.c_str());
 
     Serial.print("Gui len Web [");
@@ -363,7 +363,7 @@ void loop() {
     float tempC = tempReadCelsius();
     bool tempValid = (tempC != DEVICE_DISCONNECTED_C && tempC > -55.0);
     if (tempValid) {
-      String tempPayload = "{\"temperature\": " + String(tempC, 1) + "}";
+      String tempPayload = "{\"temperature\": " + String(tempC, 1) + ", \"threshold\": " + String(TEMP_THRESHOLD_C, 1) + "}";
       client.publish(TOPIC_TEMP, tempPayload.c_str());
 
       Serial.print("Gui len Web [");
