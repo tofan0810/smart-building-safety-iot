@@ -1240,5 +1240,78 @@
         "x": 1210,
         "y": 880,
         "wires": []
+    },
+    {
+        "id": "analytics_alias_in",
+        "type": "http in",
+        "z": "e9a320c9f7a9795b",
+        "name": "GET /analytics",
+        "url": "/analytics",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 960,
+        "wires": [
+            [
+                "analytics_alias_tpl"
+            ]
+        ]
+    },
+    {
+        "id": "analytics_alias_tpl",
+        "type": "template",
+        "z": "e9a320c9f7a9795b",
+        "name": "Trang /analytics",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Biểu đồ ThingSpeak &amp; Nhật ký Cảnh báo</title>\n  <style>\n    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f1f5f9; }\n    iframe { border: 0; width: 100vw; height: 100vh; display: block; }\n  </style>\n</head>\n<body>\n  <iframe src=\"/dashboard/analytics\" title=\"Biểu đồ ThingSpeak &amp; Nhật ký Cảnh báo\"></iframe>\n</body>\n</html>",
+        "output": "str",
+        "x": 380,
+        "y": 960,
+        "wires": [
+            [
+                "analytics_alias_out"
+            ]
+        ]
+    },
+    {
+        "id": "analytics_alias_out",
+        "type": "http response",
+        "z": "e9a320c9f7a9795b",
+        "name": "HTTP 200 HTML",
+        "statusCode": "200",
+        "headers": {
+            "content-type": "text/html; charset=utf-8"
+        },
+        "x": 600,
+        "y": 960,
+        "wires": []
+    },
+    {
+        "id": "analytics_url_sync",
+        "type": "ui-template",
+        "z": "e9a320c9f7a9795b",
+        "group": "",
+        "page": "",
+        "ui": "5cbed9f238193e2b",
+        "name": "Dong bo URL /analytics",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template><span style=\"display:none\"></span></template>\n<script>\nexport default {\n  mounted() {\n    const syncUrl = () => {\n      const p = window.location.pathname.replace(/\\/+$/, '');\n      if (window.self === window.top && p === '/dashboard/analytics') {\n        window.location.replace('/analytics' + window.location.search + window.location.hash);\n      } else if (window.self !== window.top && p !== '/dashboard/analytics') {\n        window.top.location.href = (p || '/dashboard') + window.location.search + window.location.hash;\n      }\n    };\n    this._onClickCapture = (e) => {\n      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;\n      if (!a) return;\n      let url;\n      try { url = new URL(a.getAttribute('href'), window.location.origin); } catch (_) { return; }\n      if (url.origin !== window.location.origin) return;\n      const p = url.pathname.replace(/\\/+$/, '');\n      if (p === '/dashboard/analytics') {\n        e.preventDefault();\n        e.stopPropagation();\n        e.stopImmediatePropagation();\n        if (window.self === window.top) {\n          window.location.href = '/analytics' + url.search + url.hash;\n        }\n      } else if (window.self !== window.top && (p === '/dashboard' || p.startsWith('/dashboard/'))) {\n        e.preventDefault();\n        e.stopPropagation();\n        e.stopImmediatePropagation();\n        window.top.location.href = (p || '/dashboard') + url.search + url.hash;\n      }\n    };\n    document.addEventListener('click', this._onClickCapture, true);\n    syncUrl();\n    this._urlTimer = setInterval(syncUrl, 150);\n  },\n  unmounted() {\n    if (this._onClickCapture) document.removeEventListener('click', this._onClickCapture, true);\n    if (this._urlTimer) clearInterval(this._urlTimer);\n  }\n}\n</script>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "resendOnRefresh": false,
+        "templateScope": "widget:ui",
+        "className": "",
+        "x": 820,
+        "y": 960,
+        "wires": [
+            []
+        ]
     }
 ]
