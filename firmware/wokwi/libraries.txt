@@ -1,0 +1,6 @@
+# Thu vien Wokwi (tao file libraries.txt trong project va dan noi dung nay)
+PubSubClient
+LiquidCrystal I2C
+MQUnifiedsensor
+DHT sensor library
+Keypad

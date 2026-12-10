@@ -32,18 +32,11 @@
       "attrs": {}
     },
     {
-      "type": "wokwi-ds18b20",
+      "type": "wokwi-dht22",
       "id": "temp1",
       "top": -115.2,
       "left": -124.8,
       "attrs": {}
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "r1",
-      "top": -43.2,
-      "left": -57.6,
-      "attrs": { "value": "4700" }
     },
     {
       "type": "wokwi-servo",
@@ -74,9 +67,7 @@
     [ "gas1:AOUT", "esp:34", "orange", [ "h38.4", "v9.6" ] ],
     [ "temp1:VCC", "esp:3V3", "red", [ "v19.2", "h57.6", "v86.4" ] ],
     [ "temp1:GND", "esp:GND.2", "black", [ "v28.8", "h38.4", "v192" ] ],
-    [ "temp1:DQ", "esp:4", "cyan", [ "v38.4", "h240", "v163.2" ] ],
-    [ "temp1:VCC", "r1:1", "red", [ "v19.2", "h28.8" ] ],
-    [ "temp1:DQ", "r1:2", "cyan", [ "v38.4", "h48" ] ],
+    [ "temp1:SDA", "esp:4", "cyan", [ "v38.4", "h240", "v163.2" ] ],
     [ "servo1:PWM", "esp:13", "yellow", [ "h20" ] ],
     [ "servo1:V+", "esp:5V", "red", [ "h20" ] ],
     [ "servo1:GND", "esp:GND.1", "black", [ "h20" ] ],

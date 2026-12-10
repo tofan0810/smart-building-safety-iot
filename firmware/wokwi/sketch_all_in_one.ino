@@ -2,16 +2,15 @@
  * ============================================================================
  * BAN GOP 1 FILE DE TEST NHANH TREN WOKWI (KHONG CAN UPLOAD FILE)
  * DO AN VAT LY CHO CNTT (PHY00007) - NHOM 01
- * Tien do: Chang 3 - Buoc 3D (LCD + Buzzer + Gas MQ-2 + DS18B20 + Auto Alarm)
+ * Tien do: Chang 3 - Buoc 3D (LCD + Buzzer + Gas MQ-2 + DHT22/DHT11 + Auto Alarm)
  *
  * THU VIEN CAN THEM TRONG WOKWI (Library Manager / libraries.txt):
  *   - PubSubClient
  *   - LiquidCrystal I2C
  *   - MQUnifiedsensor
- *   - OneWire
- *   - DallasTemperature
+ *   - DHT sensor library
  *   - Keypad
- *   - ESP32Servo
+ * (Servo dieu khien bang PWM LEDC co san cua ESP32, khong can thu vien)
  * ============================================================================
  */
 
@@ -20,10 +19,8 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 #include <MQUnifiedsensor.h>
-#include <OneWire.h>
-#include <DallasTemperature.h>
+#include <DHT.h>
 #include <Keypad.h>
-#include <ESP32Servo.h>
 
 // --- 1. CAU HINH WI-FI & MQTT (WOKWI) ---
 #define WIFI_SSID       "Wokwi-GUEST"
@@ -51,12 +48,21 @@
 #define SERVO_LOCK_ANGLE        0
 #define SERVO_UNLOCK_ANGLE      90
 
+// Xung PWM cho SG90: 50 Hz (chu ky 20000 us), 500 us = 0 deg, 2400 us = 180 deg
+#define SERVO_LEDC_CHANNEL      8     // Tach timer khoi tone() cua coi (dung kenh thap)
+#define SERVO_FREQ_HZ           50
+#define SERVO_RES_BITS          14
+#define SERVO_MIN_US            500
+#define SERVO_MAX_US            2400
+
 // --- 2. QUY HOACH CHAN GPIO (WOKWI ESP32 DEVKIT) ---
 #define PIN_I2C_SDA     21
 #define PIN_I2C_SCL     22
 #define PIN_BUZZER      25
 #define PIN_MQ2_ADC     34    // ADC1 (Input-Only, an toan khi bat Wi-Fi)
-#define PIN_DS18B20     4     // 1-Wire (bat buoc co dien tro keo len 4.7k Ohm)
+#define PIN_DHT         4     // Digital Single-Bus (Wokwi dung DHT22, mach that dung DHT11)
+#define DHT_TYPE        DHT22 // Doi thanh DHT11 neu nap ra mach that
+#define DEVICE_DISCONNECTED_C -127.0
 #define PIN_SERVO       13    // PWM Servo SG90 (ID 3)
 #define PIN_KEYPAD_R1   32
 #define PIN_KEYPAD_R2   33
@@ -78,8 +84,7 @@
 // --- 4. DOI TUONG PHAN CUNG, MANG & THOI GIAN ---
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 MQUnifiedsensor MQ2(MQ2_BOARD, MQ2_VOLTAGE_RES, MQ2_ADC_BIT_RES, PIN_MQ2_ADC, MQ2_TYPE);
-OneWire oneWire(PIN_DS18B20);
-DallasTemperature ds18b20(&oneWire);
+DHT dht(PIN_DHT, DHT_TYPE);
 
 WiFiClient espClient;
 PubSubClient client(espClient);
@@ -164,15 +169,14 @@ int gasReadPpm() {
   return constrain((int)round(ppm), 0, 1000);
 }
 
-// ==================== MODULE NHIET DO DS18B20 (ID 4) ====================
+// ==================== MODULE NHIET DO DHT22 / DHT11 (ID 4) ====================
 void tempInit() {
-  ds18b20.begin();
-  ds18b20.setResolution(12);   // Do phan giai 12-bit (±0.5°C)
+  dht.begin();
 }
 
 float tempReadCelsius() {
-  ds18b20.requestTemperatures();
-  return ds18b20.getTempCByIndex(0);
+  float t = dht.readTemperature();
+  return isnan(t) ? DEVICE_DISCONNECTED_C : t;
 }
 
 // ==================== MODULE KEYPAD 4x4 & SERVO SG90 (ID 3) ====================
@@ -184,24 +188,41 @@ static byte _kpRowPins[4] = { PIN_KEYPAD_R1, PIN_KEYPAD_R2, PIN_KEYPAD_R3, PIN_K
 static byte _kpColPins[4] = { PIN_KEYPAD_C1, PIN_KEYPAD_C2, PIN_KEYPAD_C3, PIN_KEYPAD_C4 };
 static Keypad _keypad(makeKeymap(_kpKeys), _kpRowPins, _kpColPins, 4, 4);
 
-static Servo _doorServo;
 static String _userPin = DOOR_PIN_SECRET, _masterPin = DOOR_MASTER_PIN;
 static String _inputPin = "", _webMsg = "San sang! (MQTT)";
 static bool _doorOpen = false, _emergency = false, _locked = false, _typing = false;
 static int _wrongCount = 0;
 static unsigned long _openMs = 0, _lockMs = 0, _lastKeyMs = 0, _fbUntilMs = 0;
 
-void doorOpen()  { if (!_doorOpen) { _doorServo.write(SERVO_UNLOCK_ANGLE); _doorOpen = true;  Serial.println("[DOOR] Mo cua (90 deg)"); } }
-void doorClose() { if (_doorOpen)  { _doorServo.write(SERVO_LOCK_ANGLE);   _doorOpen = false; Serial.println("[DOOR] Khoa cua (0 deg)"); } }
+// ledc API khac nhau giua ESP32 core 2.x va 3.x nen tach 2 nhanh
+static void servoWrite(int angle) {
+  uint32_t pulseUs = map(constrain(angle, 0, 180), 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  uint32_t duty = (pulseUs * (1UL << SERVO_RES_BITS)) / (1000000UL / SERVO_FREQ_HZ);
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(PIN_SERVO, duty);
+#else
+  ledcWrite(SERVO_LEDC_CHANNEL, duty);
+#endif
+}
+
+static void servoInit() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttachChannel(PIN_SERVO, SERVO_FREQ_HZ, SERVO_RES_BITS, SERVO_LEDC_CHANNEL);
+#else
+  ledcSetup(SERVO_LEDC_CHANNEL, SERVO_FREQ_HZ, SERVO_RES_BITS);
+  ledcAttachPin(PIN_SERVO, SERVO_LEDC_CHANNEL);
+#endif
+}
+
+void doorOpen()  { if (!_doorOpen) { servoWrite(SERVO_UNLOCK_ANGLE); _doorOpen = true;  Serial.println("[DOOR] Mo cua (90 deg)"); } }
+void doorClose() { if (_doorOpen)  { servoWrite(SERVO_LOCK_ANGLE);   _doorOpen = false; Serial.println("[DOOR] Khoa cua (0 deg)"); } }
 bool doorIsControllingLcd() { return _emergency || _locked || _typing || (_fbUntilMs > 0); }
 void doorSetWebMessage(const String& msg) { _webMsg = msg; if (!doorIsControllingLcd()) lcdShowMessage(_webMsg); }
 
 void doorInit(const String& userPin = DOOR_PIN_SECRET, const String& masterPin = DOOR_MASTER_PIN) {
   _userPin = userPin; _masterPin = masterPin;
-  ESP32PWM::allocateTimer(0);
-  _doorServo.setPeriodHertz(50);
-  _doorServo.write(SERVO_LOCK_ANGLE);
-  _doorServo.attach(PIN_SERVO, 500, 2400);
+  servoInit();
+  servoWrite(SERVO_LOCK_ANGLE);
 }
 
 void doorSetEmergency(bool gasDanger, bool tempDanger, int gasPpm, float tempC) {
@@ -216,6 +237,7 @@ void doorSetEmergency(bool gasDanger, bool tempDanger, int gasPpm, float tempC) 
   } else if (_emergency) {
     _emergency = false; doorClose();
     if (!_locked) lcdShowMessage(_webMsg);
+    else lcdShowTwoLines("KEYPAD LOCKED!", "");  // Xoa man hinh EMERGENCY cu
   }
 }
 
@@ -356,7 +378,7 @@ void loop() {
     Serial.print("]: ");
     Serial.println(gasPayload);
 
-    // 2. Doc & gui nhiet do DS18B20 (ID 4)
+    // 2. Doc & gui nhiet do DHT (ID 4)
     float tempC = tempReadCelsius();
     bool tempValid = (tempC != DEVICE_DISCONNECTED_C && tempC > -55.0);
     if (tempValid) {
@@ -368,7 +390,7 @@ void loop() {
       Serial.print("]: ");
       Serial.println(tempPayload);
     } else {
-      Serial.println("[DS18B20] Loi doc nhiet do (-127C)! Kiem tra day DQ va tro keo 4.7k.");
+      Serial.println("[DHT] Loi doc nhiet do! Kiem tra day GPIO 4 / 3.3V / GND.");
     }
 
     // 3. Tu dong bat/tat coi Buzzer (ID 5) & mo cua khan cap (ID 3): Gas > 400 ppm HOAC Nhiet do > 45.0 C
