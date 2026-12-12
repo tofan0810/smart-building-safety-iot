@@ -1,84 +1,162 @@
-# 🛡️ HỆ THỐNG QUẢN LÝ AN TOÀN KHU VỰC TÒA NHÀ (SMART BUILDING SAFETY SYSTEM)
+# 🛡️ HỆ THỐNG GIÁM SÁT AN TOÀN TÒA NHÀ THÔNG MINH (SMART BUILDING SAFETY SYSTEM)
 
-> **Môn học:** Vật lý cho Công nghệ thông tin (`PHY00007`) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM**Giảng viên hướng dẫn:** ThS. Cao Xuân Nam – ThS. Đặng Hoài Thương**Nhóm thực hiện (Nhóm 01):**
+> **Môn học:** Vật lý cho Công nghệ thông tin (`PHY00007`) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM
 >
-> - **Nguyễn Khánh Toàn** (`24127252`) — *Nhóm trưởng*
-> - **Nguyễn Tiến Cường** (`24127337`) — *Thành viên*
+> **Giảng viên hướng dẫn:** TS. Cao Xuân Nam – ThS. Đặng Hoài Thương
+>
+> **Nhóm thực hiện (Nhóm 01):**
+>
+> - **Nguyễn Khánh Toàn** (`24127252`)
+> - **Nguyễn Tiến Cường** (`24127337`)
+
+<p align="center">
+  <img src="images/hình%20sản%20phẩm.jpg" alt="Mô hình sản phẩm: LCD 1602, keypad 4x4, DHT11, MQ-2, còi và cửa thoát hiểm trên hộp carton" width="700">
+  <br>
+  <em>Mô hình sản phẩm thực tế</em>
+</p>
 
 ---
 
 ## 1. Tổng quan đề tài
 
-**Smart Building Safety System** là hệ thống IoT giám sát an toàn và kiểm soát ra vào tự động theo mô hình khép kín hai chiều giữa **Phần cứng nhúng (ESP32-CAM)** và **Web Server (Node-RED)** thông qua giao thức **MQTT**:
+Hệ thống IoT giám sát an toàn và kiểm soát ra vào, liên kết hai chiều giữa **ESP32** và **Node-RED** qua giao thức **MQTT**:
 
-- **Giám sát môi trường & phòng chống cháy nổ:** Đo nồng độ khí Gas/Khói (`MQ-2`) và nhiệt độ (`DHT11`). Khi vượt ngưỡng nguy hiểm, hệ thống tự động hú còi (`Buzzer 5V`), mở chốt cửa thoát hiểm (`Servo SG90`), hiển thị cảnh báo lên `LCD 1602` và gửi thông báo khẩn cấp qua **Telegram / Pushsafer** & **Email**.
-- **Kiểm soát an ninh ra vào:** Mở khóa cửa bằng mã PIN qua `Keypad`, tự động khóa chốt sau 5 giây, tích hợp cơ chế chống dò mã PIN (khóa bàn phím 60 giây khi nhập sai 3 lần) và phát hiện khuôn mặt qua Camera `OV2640` + `face-api.js`.
-- **Quản trị thông minh trên Web & Cloud:** Lưu trữ lịch sử chuỗi thời gian lên **ThingSpeak**, trực quan hóa biểu đồ, xác thực người dùng qua **Supabase**, và tích hợp **Chatbot AI (Google Gemini)** truy vấn trạng thái tòa nhà theo thời gian thực.
+- **Giám sát môi trường:** đo khí Gas (`MQ-2`) và nhiệt độ (`DHT11`) mỗi 2 giây. Khi Gas > 400 ppm hoặc nhiệt độ > 45 °C, ESP32 tự bật còi, mở cửa thoát hiểm (`Servo SG90`) và hiển thị cảnh báo trên `LCD 1602`; khi chỉ số an toàn trở lại thì tự tắt còi và khóa cửa.
+- **Kiểm soát ra vào:** mở cửa bằng mã PIN trên `Keypad 4x4`, tự khóa sau 5 giây, khóa bàn phím 30 giây khi nhập sai 3 lần.
+- **Điều khiển từ Web:** gửi tin nhắn (tối đa 32 ký tự) lên LCD, bật/tắt còi từ xa.
+- **Cloud & thông báo:** ghi dữ liệu lên **ThingSpeak** mỗi 60 giây, vẽ lại biểu đồ lịch sử trên Dashboard, gửi cảnh báo qua **Telegram Bot** (giãn cách tối thiểu 60 giây).
 
 ---
 
-## 2. Cấu trúc thư mục dự án
+## 2. Giao diện Web Dashboard
+
+### Trang giám sát & điều khiển
+
+![Dashboard: đồng hồ khí Gas, thẻ nhiệt độ, ô gửi tin nhắn LCD và điều khiển còi](<images/Hình%20dashboard.png>)
+
+Gồm 4 vùng: đồng hồ khí Gas (ID 2), nhiệt độ phòng (ID 4), gửi tin nhắn lên LCD (ID 1) và điều khiển còi (ID 5).
+
+### Trang biểu đồ & nhật ký cảnh báo
+
+![Biểu đồ ThingSpeak khí Gas và nhiệt độ, bên dưới là bảng nhật ký cảnh báo](<images/Hình%20biểu%20đồ%20và%20nhật%20ký%20cảnh%20báo.png>)
+
+Biểu đồ đọc 60 điểm gần nhất từ ThingSpeak (ID 6 & 7). Bảng nhật ký ghi lại từng cảnh báo đã gửi về điện thoại (ID 8).
+
+> Ngưỡng nhiệt độ thấy trong ảnh là giá trị dùng khi thử nghiệm; giá trị mặc định trong cấu hình là 45 °C.
+
+---
+
+## 3. Phân công chức năng & Luồng xử lý (8 ID — theo Proposal)
+
+|     ID     | Thành phần / Dịch vụ                       |    Loại    | Phân loại Quy chế                          |  Người phụ trách  |
+| :---------: | :--------------------------------------------- | :----------: | :-------------------------------------------- | :-------------------: |
+| **1** | **Màn hình LCD 1602 (I2C)**            |    Output    | Căn bản (Web → ESP32 → Output)            | Nguyễn Khánh Toàn |
+| **2** | **Cảm biến khí Gas MQ-2**             |    Input    | Căn bản (Input → ESP32 → Web)             | Nguyễn Tiến Cường |
+| **3** | **Keypad 4x4 & Servo SG90**              | Input/Output | Nâng cao #1 (Input → ESP32 → Output)       | Nguyễn Tiến Cường |
+| **4** | **Cảm biến nhiệt độ DHT11**         |    Input    | Nâng cao #2 (Input → ESP32 → Web)          | Nguyễn Khánh Toàn |
+| **5** | **Còi báo Buzzer 5V**                  |    Output    | Nâng cao #3 (Web → ESP32 → Output)         | Nguyễn Khánh Toàn |
+| **6** | **ThingSpeak Cloud (ghi dữ liệu)**     |    Cloud    | Nâng cao #4 (Lưu dữ liệu theo thời gian) | Nguyễn Tiến Cường |
+| **7** | **ThingSpeak REST API (vẽ biểu đồ)** |    Cloud    | Nâng cao #5 (Khai thác Cloud vẽ Chart)     | Nguyễn Tiến Cường |
+| **8** | **Telegram Bot API**                     | Notification | Nâng cao #6 (Thông báo đẩy)              | Nguyễn Khánh Toàn |
+
+---
+
+## 4. Kiến trúc hệ thống
+
+```text
+[Cảm biến / Cơ cấu chấp hành] <--> [ESP32] <== MQTT (broker.hivemq.com) ==> [Node-RED] <--> [Dashboard / ThingSpeak / Telegram]
+```
+
+### Sơ đồ chân GPIO
+
+| Thiết bị                         | Chân ESP32                    |
+| :--------------------------------- | :----------------------------- |
+| LCD 1602 I2C (địa chỉ `0x27`) | SDA `21`, SCL `22`         |
+| MQ-2 (AOUT)                        | `34`                         |
+| DHT11 (DATA)                       | `4`                          |
+| Buzzer (passive, 2000 Hz)          | `25`                         |
+| Servo SG90                         | `13`                         |
+| Keypad 4x4 — hàng R1–R4         | `32`, `33`, `26`, `27` |
+| Keypad 4x4 — cột C1–C4          | `19`, `18`, `17`, `16` |
+
+### Quy ước MQTT Topic
+
+Tiền tố chung: `nhom1_24127252_24127260/esp32/`
+
+| Topic      |  Hướng truyền  | Payload ví dụ                                                           | Chức năng                   |
+| :--------- | :---------------: | :------------------------------------------------------------------------ | :---------------------------- |
+| `lcd`    | Node-RED → ESP32 | `XIN CHAO QUY KHACH`                                                    | Hiển thị tin nhắn lên LCD |
+| `buzzer` | Node-RED → ESP32 | `ON` / `OFF`                                                          | Bật/tắt còi từ xa         |
+| `gas`    | ESP32 → Node-RED | `{"gas": 215, "threshold": 400, "max_ppm": 1000, "cooldown_ms": 60000}` | Nồng độ khí Gas (ppm)     |
+| `temp`   | ESP32 → Node-RED | `{"temperature": 28.5, "threshold": 45.0, "cooldown_ms": 60000}`        | Nhiệt độ (°C)             |
+
+---
+
+## 5. Hướng dẫn chạy
+
+### Backend Node-RED
+
+1. Cài Node.js và Node-RED, sau đó cài palette `@flowfuse/node-red-dashboard`.
+2. Copy `.env.example` thành `.env`, điền token Telegram và API key ThingSpeak.
+3. Mở PowerShell tại thư mục dự án và chạy `.\node-red\start.ps1`.
+4. Import `node-red/flows.json`, bấm **Deploy**, rồi mở `http://localhost:1880/dashboard`.
+
+### Firmware ESP32
+
+1. Cài các thư viện Arduino: `PubSubClient`, `LiquidCrystal I2C`, `DHT sensor library`, `MQUnifiedsensor`, `Keypad`, `ESP32Servo`.
+2. Copy `config.example.h` thành `config.h`. Với mạch thật, bỏ dòng `#define USE_WOKWI` và điền Wi-Fi; nên đổi mã PIN mặc định.
+3. Biên dịch và nạp `firmware/esp32_safety_system/esp32_safety_system.ino`.
+4. Khi khởi động, MQ-2 cần khoảng 60 giây làm nóng và hiệu chuẩn — giữ không khí quanh cảm biến sạch trong thời gian này.
+
+---
+
+## 6. Cấu trúc thư mục
 
 ```text
 ĐỒ ÁN VẬT LÝ/
-├── .gitignore                                 # Chặn đẩy tài liệu nội bộ & file chứa API Key/Token
-├── README.md                                  # Tài liệu tổng quan & lộ trình thực hiện dự án
-├── CAM_NANG_VAN_DAP_THUYET_MINH_PROPOSAL.md   # Cẩm nang chuẩn bị bảo vệ Proposal
-├── LƯU Ý THUYẾT MINH PROPOSAL.txt             # Các lưu ý quan trọng khi thuyết minh
-├── firmware/                                  # Code nhúng ESP32 / ESP32-CAM & giả lập Wokwi
-│   ├── esp32_safety_system/                   # Sketch Arduino chính (config.example.h, pins.h, ...)
-│   └── wokwi/                                 # Cấu hình mạch ảo Wokwi (diagram.json)
-├── node-red/                                  # Backup flows.json & danh sách palette Node-RED
-├── cloud/                                     # Script Cloud (Supabase SQL, Google Apps Script)
-├── fusion360/                                 # File CAD 3D (STEP/STL/3MF) & tài liệu thiết kế hộp
-├── yêu cầu/                                   # Quy định đồ án cuối kỳ & yêu cầu thuyết minh
+├── .env.example                      # Mẫu biến môi trường (Telegram, ThingSpeak)
+├── .gitignore                        # Loại file bí mật & tài liệu nội bộ khỏi Git
+├── README.md                         # Tài liệu tổng quan
+├── LƯU Ý THUYẾT MINH PROPOSAL.txt    # Lưu ý khi thuyết minh
+│
+├── images/                           # Ảnh dùng trong README
+│   ├── hình sản phẩm.jpg
+│   ├── Hình dashboard.png
+│   └── Hình biểu đồ và nhật ký cảnh báo.png
+│
+├── firmware/
+│   ├── esp32_safety_system/          # Sketch Arduino chính
+│   │   ├── esp32_safety_system.ino   # Wi-Fi, MQTT, setup(), loop(), tự động cảnh báo
+│   │   ├── config.example.h          # Mẫu cấu hình (copy thành config.h)
+│   │   ├── pins.h                    # Sơ đồ chân GPIO
+│   │   ├── lcd_display.h             # ID 1 — LCD 1602
+│   │   ├── gas_sensor.h              # ID 2 — MQ-2
+│   │   ├── keypad_servo.h            # ID 3 — Keypad & Servo
+│   │   ├── temp_sensor.h             # ID 4 — DHT11
+│   │   ├── buzzer_alarm.h            # ID 5 — Buzzer
+│   │   └── README.md
+│   └── wokwi/                        # Mô phỏng trên Wokwi
+│       ├── sketch_all_in_one.ino     # Sketch gộp một file
+│       ├── diagram.json              # Sơ đồ mạch ảo
+│       ├── libraries.txt             # Thư viện cần dùng
+│       ├── SO_DO_CHAN_WOKWI.md       # Bảng nối chân
+│       └── README.md
+│
+├── node-red/
+│   ├── flows.json                    # Toàn bộ flow & Dashboard
+│   ├── packages.txt                  # Palette cần cài
+│   └── start.ps1                     # Nạp .env rồi chạy Node-RED
+│
+├── cloud/
+│   └── README.md                     # Ghi chú dịch vụ cloud
+│
+├── fusion360/                        # Mô hình 3D linh kiện
+│   ├── TONG_HOP_THIET_KE.md          # Tổng hợp thiết kế
+│   ├── MQ-2 gas sensor/
+│   ├── buzzer/
+│   ├── ds18b20-temperature-sensor/
+│   ├── esp32-cam/
+│   ├── keypad-4x3/
+│   ├── lcd-i2c-1602/
+│   └── servo/
 ```
-
----
-
-## 3. Phân công chức năng & Luồng xử lý (8 ID — theo Proposal PDF)
-
-|      ID      | Thành phần / Dịch vụ                   |    Loại    | Phân loại Quy chế                               |  Người phụ trách  |
-| :----------: | :----------------------------------------- | :----------: | :------------------------------------------------- | :-------------------: |
-| **1** | **Màn hình LCD 1602 (I2C)**        |    Output    | Căn bản (Web $\to$ ESP32 $\to$ Output)       | Nguyễn Khánh Toàn |
-| **2** | **Cảm biến khí Gas MQ-2**         |    Input    | Căn bản (Input $\to$ ESP32 $\to$ Web)        | Nguyễn Tiến Cường |
-| **3** | **Keypad 4x4 & Servo SG90**          | Input/Output | Nâng cao #1 (Input $\to$ ESP32 $\to$ Output)  | Nguyễn Tiến Cường |
-| **4** | **Cảm biến nhiệt độ DHT11**   |    Input    | Nâng cao #2 (Input $\to$ ESP32 $\to$ Web)     | Nguyễn Khánh Toàn |
-| **5** | **Còi báo Buzzer 5V**              |    Output    | Nâng cao #3 (Web $\to$ ESP32 $\to$ Output)    | Nguyễn Khánh Toàn |
-| **6** | **ThingSpeak Cloud (Ghi dữ liệu)** |    Cloud    | Nâng cao #4 (Lưu dữ liệu theo thời gian)      | Nguyễn Tiến Cường |
-| **7** | **ThingSpeak REST API (Vẽ biểu đồ)** |    Cloud    | Nâng cao #5 (Khai thác Cloud vẽ Chart)          | Nguyễn Tiến Cường |
-| **8** | **Telegram Bot API (Push Notification)** | Notification | Nâng cao #6 (Thông báo đẩy nhanh)             | Nguyễn Khánh Toàn |
-
----
-
-## 4. Kiến trúc hệ thống & Quy ước MQTT Topic
-
-```text
-[Cảm biến / Cơ cấu chấp hành] <---> [ESP32-CAM] <===(MQTT Broker)===> [Node-RED Backend] <---> [Web Dashboard / Cloud / AI]
-```
-
-| MQTT Topic               |    Hướng truyền    | Định dạng Payload ví dụ       | Chức năng                                                  |
-| :----------------------- | :--------------------: | :--------------------------------- | :----------------------------------------------------------- |
-| `nhom1_24127252_24127260/esp32/lcd`      | Node-RED $\to$ ESP32 | `"XIN CHAO QUY KHACH"`           | Hiển thị thông điệp lên LCD 1602 (tối đa 32 ký tự) |
-| `nhom1_24127252_24127260/esp32/gas`      | ESP32 $\to$ Node-RED | `{"gas": 215}`                   | Gửi nồng độ khí Gas MQ-2 theo thời gian thực (ppm)    |
-| `nhom1_24127252_24127260/esp32/temp`     | ESP32 $\to$ Node-RED | `{"temperature": 28.5}`          | Gửi nhiệt độ môi trường từ DHT11 (°C)             |
-| `nhom1_24127252_24127260/esp32/buzzer`   | Node-RED $\to$ ESP32 | `"ON"` / `"OFF"`               | Bật/tắt còi báo động từ xa                            |
-
----
-
-## 5. Lộ trình thực hiện theo từng Chặng (Coding Roadmap)
-
-1. **Chặng 1 — Bộ não Backend (Node-RED) & Cảnh báo tức thời (Telegram / HTTP POST):**
-   - Cài đặt Node.js, Node-RED, `node-red-dashboard`.
-   - Hiểu bản chất Request-Response (HTTP REST API) và xây dựng cơ chế chống spam (Cooldown 60s).
-2. **Chặng 2 — Giao tiếp thời gian thực MQTT & Giao diện Web Dashboard:**
-   - Kết nối MQTT Broker (`broker.hivemq.com:1883`), hiểu cơ chế Publish/Subscribe.
-   - Dựng các vùng giao diện trên Node-RED Dashboard (LCD input, Gauge nhiệt độ/gas, Switch còi, Nhật ký cảnh báo).
-3. **Chặng 3 — Giả lập Phần cứng & Firmware ESP32 trên Wokwi:**
-   - Lắp mạch ảo và giải phẫu từng dòng code cho LCD 1602 (I2C), DS18B20 (1-Wire + điện trở kéo 4.7k$\Omega$), MQ-2 (ADC), Keypad + Servo (PWM), Buzzer.
-   - Kiểm thử luồng 2 chiều hoàn chỉnh trước khi nạp lên mạch thật.
-4. **Chặng 4 — Tích hợp Cloud, AI & Bảo mật (ThingSpeak, Gemini, Supabase, Email):**
-   - Lưu và đọc dữ liệu chuỗi thời gian trên ThingSpeak.
-   - Tích hợp xác thực Supabase và Chatbot Gemini có ngữ cảnh hệ thống.
-5. **Chặng 5 — Chuyển giao Phần cứng thật (ESP32-CAM) & Đóng gói 3D:**
-   - Kiểm tra Pinout an toàn cho ESP32-CAM, cấp nguồn ổn định (chống Brownout Reset), lắp ráp vỏ hộp Foamex và diễn tập vấn đáp.
